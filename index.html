@@ -1,919 +1,1003 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>SUDIP ADHIKARI | .NET DEVELOPER</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
-
-*{margin:0;padding:0;box-sizing:border-box;}
-:root{
-  --green:#00ff41;
-  --green-dim:#00b32d;
-  --green-faint:rgba(0,255,65,0.07);
-  --green-glow:rgba(0,255,65,0.5);
-  --cyan:#00d4ff;
-  --blue:#3498db;
-  --dark:#020c02;
-  --darker:#010801;
-}
-html{background:var(--dark);scroll-behavior:smooth;}
-body{overflow-x:hidden;font-family:'Share Tech Mono',monospace;color:var(--green);cursor:none;}
-
-/* ── CUSTOM CURSOR ── */
-#cursor{position:fixed;width:20px;height:20px;border:1px solid var(--green);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s,border-color .15s;mix-blend-mode:screen;}
-#cursor-dot{position:fixed;width:4px;height:4px;background:var(--green);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
-#cursor-trail{position:fixed;pointer-events:none;z-index:9998;}
-body:hover #cursor{opacity:1;}
-
-/* ── MATRIX CANVAS ── */
-#matrix{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;}
-
-/* ── SCANLINES OVERLAY ── */
-#scanlines{
-  position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none;
-  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);
-}
-
-/* ── VIGNETTE ── */
-#vignette{
-  position:fixed;top:0;left:0;width:100%;height:100%;z-index:2;pointer-events:none;
-  background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,0.85) 100%);
-}
-
-/* ── GLITCH OVERLAY ── */
-#glitch-overlay{
-  position:fixed;top:0;left:0;width:100%;height:100%;z-index:3;pointer-events:none;
-  opacity:0;mix-blend-mode:screen;
-}
-
-/* ── MAIN CONTENT ── */
-#app{position:relative;z-index:10;}
-
-/* ── NAV ── */
-nav{
-  position:fixed;top:0;left:0;width:100%;z-index:100;
-  padding:0 40px;height:60px;
-  display:flex;align-items:center;justify-content:space-between;
-  border-bottom:1px solid rgba(0,255,65,0.15);
-  backdrop-filter:blur(2px);
-  background:rgba(2,12,2,0.8);
-}
-.logo-mark{font-family:'Orbitron',monospace;font-weight:900;font-size:1.1rem;letter-spacing:3px;color:#fff;}
-.logo-mark span{color:var(--green);}
-.nav-links{display:flex;gap:0;list-style:none;}
-.nav-links li a{
-  display:block;padding:8px 18px;font-size:.75rem;letter-spacing:2px;text-decoration:none;
-  color:rgba(0,255,65,0.5);text-transform:uppercase;position:relative;
-  transition:color .2s;border-right:1px solid rgba(0,255,65,0.1);
-}
-.nav-links li:first-child a{border-left:1px solid rgba(0,255,65,0.1);}
-.nav-links li a::before{
-  content:'';position:absolute;bottom:0;left:0;width:0;height:1px;
-  background:var(--green);transition:width .3s;
-}
-.nav-links li a:hover,
-.nav-links li a.active{color:var(--green);}
-.nav-links li a:hover::before,
-.nav-links li a.active::before{width:100%;}
-.nav-status{font-size:.65rem;color:var(--green-dim);letter-spacing:1px;}
-.nav-status::before{content:'● ';animation:blink 1s infinite;}
-@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
-
-/* ── HERO ── */
-header{
-  min-height:100vh;display:flex;align-items:center;justify-content:center;
-  padding:80px 40px 40px;position:relative;overflow:hidden;
-}
-.hero-grid{
-  display:grid;grid-template-columns:1fr 1fr;gap:60px;
-  max-width:1200px;width:100%;align-items:center;
-}
-@media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:40px;}}
-
-/* LEFT PANEL */
-.hero-left{position:relative;}
-.sys-label{
-  font-size:.65rem;letter-spacing:3px;color:var(--green-dim);
-  margin-bottom:12px;text-transform:uppercase;
-}
-.sys-label::before{content:'[SYS]: ';}
-.hero-name{
-  font-family:'Orbitron',monospace;font-weight:900;
-  font-size:clamp(2.2rem,5vw,4rem);line-height:1;
-  color:#fff;letter-spacing:4px;margin-bottom:6px;
-  text-shadow:0 0 30px rgba(0,255,65,0.3);
-  position:relative;
-}
-.hero-name-line2{color:var(--green);}
-.hero-role{
-  font-size:.9rem;letter-spacing:4px;color:var(--green-dim);
-  margin-bottom:30px;text-transform:uppercase;
-}
-.decrypting{display:inline;}
-.stack-line{
-  font-size:.75rem;color:rgba(0,255,65,0.6);margin-bottom:20px;
-  border-left:2px solid var(--green-dim);padding-left:12px;
-  line-height:1.8;
-}
-.stack-line span{color:var(--green);}
-.hero-btns{display:flex;gap:16px;margin-top:30px;flex-wrap:wrap;}
-.btn-matrix{
-  position:relative;display:inline-block;
-  padding:11px 28px;font-family:'Share Tech Mono',monospace;
-  font-size:.8rem;letter-spacing:2px;text-decoration:none;
-  text-transform:uppercase;transition:all .2s;overflow:hidden;
-}
-.btn-matrix-primary{
-  background:var(--green);color:var(--darker);
-  border:1px solid var(--green);font-weight:700;
-}
-.btn-matrix-primary:hover{background:transparent;color:var(--green);box-shadow:0 0 20px var(--green-glow);}
-.btn-matrix-secondary{
-  background:transparent;color:var(--green);
-  border:1px solid rgba(0,255,65,0.4);
-}
-.btn-matrix-secondary:hover{border-color:var(--green);box-shadow:0 0 20px var(--green-glow);}
-.btn-matrix::before{
-  content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(0,255,65,0.15),transparent);
-  transition:left .4s;
-}
-.btn-matrix:hover::before{left:100%;}
-
-/* SOCIAL ROW */
-.social-row{display:flex;gap:20px;margin-top:24px;align-items:center;}
-.social-row::before{content:'> CONNECT //';font-size:.65rem;letter-spacing:2px;color:var(--green-dim);margin-right:4px;}
-.social-row a{
-  color:rgba(0,255,65,0.4);font-size:1.1rem;transition:all .2s;
-  position:relative;
-}
-.social-row a:hover{color:var(--green);text-shadow:0 0 10px var(--green-glow);transform:translateY(-2px);}
-
-/* RIGHT PANEL — TERMINAL */
-.terminal{
-  background:rgba(0,0,0,0.75);
-  border:1px solid rgba(0,255,65,0.25);
-  border-radius:4px;overflow:hidden;
-  box-shadow:0 0 40px rgba(0,255,65,0.1),inset 0 0 40px rgba(0,0,0,0.5);
-  position:relative;
-}
-.terminal::before{
-  content:'';position:absolute;top:0;left:0;right:0;bottom:0;
-  background:repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(0,255,65,0.02) 28px,rgba(0,255,65,0.02) 29px);
-  pointer-events:none;
-}
-.terminal-bar{
-  display:flex;align-items:center;gap:8px;padding:10px 16px;
-  background:rgba(0,255,65,0.05);border-bottom:1px solid rgba(0,255,65,0.15);
-}
-.t-dot{width:10px;height:10px;border-radius:50%;}
-.t-dot.red{background:#ff5f57;}
-.t-dot.yellow{background:#febc2e;}
-.t-dot.green{background:#28c840;}
-.terminal-title{
-  font-size:.7rem;letter-spacing:2px;color:var(--green-dim);
-  margin-left:auto;margin-right:auto;
-}
-.terminal-body{padding:20px;min-height:320px;position:relative;}
-.t-line{
-  font-size:.8rem;line-height:1.7;color:rgba(0,255,65,0.7);
-  white-space:pre-wrap;
-}
-.t-line.cmd{color:var(--green);}
-.t-line.comment{color:rgba(0,255,65,0.35);font-style:italic;}
-.t-line.hi{color:#fff;}
-.t-line.cyan{color:var(--cyan);}
-.t-cursor{
-  display:inline-block;width:8px;height:14px;background:var(--green);
-  vertical-align:middle;animation:blink .7s infinite;margin-left:2px;
-}
-
-/* ── CORNER DECORATIONS ── */
-.corner{position:absolute;width:16px;height:16px;pointer-events:none;}
-.corner.tl{top:8px;left:8px;border-top:1px solid var(--green);border-left:1px solid var(--green);}
-.corner.tr{top:8px;right:8px;border-top:1px solid var(--green);border-right:1px solid var(--green);}
-.corner.bl{bottom:8px;left:8px;border-bottom:1px solid var(--green);border-left:1px solid var(--green);}
-.corner.br{bottom:8px;right:8px;border-bottom:1px solid var(--green);border-right:1px solid var(--green);}
-
-/* ── HUD ELEMENTS ── */
-.hud-top{
-  position:absolute;top:80px;right:40px;
-  font-size:.6rem;letter-spacing:1px;color:rgba(0,255,65,0.3);
-  text-align:right;line-height:1.8;
-}
-.hud-bottom{
-  position:absolute;bottom:30px;left:40px;
-  font-size:.6rem;letter-spacing:1px;color:rgba(0,255,65,0.25);
-  line-height:1.8;
-}
-#hud-time{color:rgba(0,255,65,0.5);}
-.progress-bar{
-  width:120px;height:1px;background:rgba(0,255,65,0.15);
-  margin-top:4px;position:relative;overflow:hidden;
-}
-.progress-bar::after{
-  content:'';position:absolute;left:0;top:0;height:100%;
-  background:var(--green);animation:scan 3s linear infinite;
-}
-@keyframes scan{0%{width:0;left:0;}50%{width:100%;}100%{width:0;left:100%;};}
-
-/* ── GLITCH TEXT ── */
-.glitch{position:relative;}
-.glitch::before,.glitch::after{
-  content:attr(data-text);position:absolute;top:0;left:0;
-  width:100%;overflow:hidden;
-}
-.glitch::before{
-  color:#ff0044;clip-path:polygon(0 0,100% 0,100% 35%,0 35%);
-  animation:glitch-top 4s infinite;transform:translateX(-2px);
-}
-.glitch::after{
-  color:#00d4ff;clip-path:polygon(0 65%,100% 65%,100% 100%,0 100%);
-  animation:glitch-bot 4s infinite;transform:translateX(2px);
-}
-@keyframes glitch-top{
-  0%,90%,100%{transform:translateX(-2px);opacity:0;}
-  91%{transform:translateX(-6px);opacity:1;}
-  93%{transform:translateX(4px);opacity:1;}
-  95%{transform:translateX(-2px);opacity:0;}
-}
-@keyframes glitch-bot{
-  0%,92%,100%{transform:translateX(2px);opacity:0;}
-  93%{transform:translateX(6px);opacity:1;}
-  95%{transform:translateX(-4px);opacity:1;}
-  97%{transform:translateX(2px);opacity:0;}
-}
-
-/* ── DECRYPTION HOVER ── */
-[data-decrypt]{cursor:none;}
-[data-decrypt] .letter{display:inline-block;transition:color .05s;}
-
-/* ── SECTIONS ── */
-section{
-  position:relative;z-index:10;padding:80px 40px;max-width:1200px;margin:0 auto;
-}
-.section-header{
-  display:flex;align-items:center;gap:16px;margin-bottom:50px;
-}
-.section-number{
-  font-family:'Orbitron',monospace;font-size:.7rem;color:var(--green-dim);
-  letter-spacing:2px;
-}
-.section-title{
-  font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:700;
-  color:#fff;letter-spacing:3px;
-}
-.section-line{
-  flex:1;height:1px;background:linear-gradient(90deg,rgba(0,255,65,0.3),transparent);
-}
-
-/* ── SKILLS ── */
-.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
-.skill-card{
-  background:rgba(0,0,0,0.6);border:1px solid rgba(0,255,65,0.12);
-  padding:20px;position:relative;overflow:hidden;transition:border-color .3s;
-}
-.skill-card:hover{border-color:rgba(0,255,65,0.4);}
-.skill-card::before{
-  content:'';position:absolute;top:0;left:0;width:2px;height:0;
-  background:var(--green);transition:height .4s;
-}
-.skill-card:hover::before{height:100%;}
-.skill-cat{font-size:.65rem;letter-spacing:3px;color:var(--green-dim);margin-bottom:12px;}
-.skill-name{font-size:.95rem;color:#fff;margin-bottom:14px;}
-.skill-bar-wrap{height:2px;background:rgba(0,255,65,0.1);position:relative;overflow:hidden;}
-.skill-bar{height:100%;background:var(--green);width:0;transition:width 1.2s cubic-bezier(.25,.46,.45,.94);}
-.skill-pct{font-size:.65rem;color:var(--green-dim);margin-top:6px;text-align:right;}
-
-/* ── PROJECTS ── */
-.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;}
-.proj-card{
-  background:rgba(0,0,0,0.7);border:1px solid rgba(0,255,65,0.12);
-  padding:24px;position:relative;overflow:hidden;transition:all .3s;
-}
-.proj-card::after{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(135deg,rgba(0,255,65,0.04),transparent);
-  opacity:0;transition:opacity .3s;
-}
-.proj-card:hover{border-color:rgba(0,255,65,0.35);transform:translateY(-3px);box-shadow:0 10px 40px rgba(0,255,65,0.08);}
-.proj-card:hover::after{opacity:1;}
-.proj-id{font-size:.6rem;letter-spacing:3px;color:var(--green-dim);margin-bottom:12px;}
-.proj-title{font-family:'Orbitron',monospace;font-size:1rem;color:#fff;margin-bottom:10px;letter-spacing:1px;}
-.proj-desc{font-size:.78rem;color:rgba(0,255,65,0.55);line-height:1.7;margin-bottom:16px;}
-.proj-tags{display:flex;flex-wrap:wrap;gap:6px;}
-.tag{
-  font-size:.62rem;letter-spacing:1px;padding:3px 10px;
-  border:1px solid rgba(0,255,65,0.2);color:rgba(0,255,65,0.6);
-}
-
-/* ── EXPERIENCE TIMELINE ── */
-.timeline{position:relative;padding-left:30px;}
-.timeline::before{
-  content:'';position:absolute;left:0;top:0;bottom:0;
-  width:1px;background:linear-gradient(180deg,var(--green),transparent);
-}
-.t-entry{position:relative;margin-bottom:40px;padding-left:20px;}
-.t-entry::before{
-  content:'';position:absolute;left:-34px;top:6px;
-  width:8px;height:8px;background:var(--green);
-  border:2px solid var(--darker);
-  animation:pulse 2s infinite;
-}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--green-glow);}50%{box-shadow:0 0 0 6px rgba(0,255,65,0);}}
-.t-date{font-size:.65rem;letter-spacing:3px;color:var(--green-dim);margin-bottom:6px;}
-.t-title{font-family:'Orbitron',monospace;font-size:.95rem;color:#fff;margin-bottom:4px;}
-.t-company{font-size:.8rem;color:var(--green);margin-bottom:8px;}
-.t-desc{font-size:.75rem;color:rgba(0,255,65,0.5);line-height:1.8;}
-
-/* ── CONTACT ── */
-.contact-wrap{
-  display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;
-}
-@media(max-width:800px){.contact-wrap{grid-template-columns:1fr;}}
-.contact-info{font-size:.8rem;line-height:2;}
-.contact-info a{color:var(--green);text-decoration:none;}
-.contact-info a:hover{text-shadow:0 0 8px var(--green-glow);}
-.contact-code{
-  background:rgba(0,0,0,0.7);border:1px solid rgba(0,255,65,0.15);
-  padding:24px;font-size:.78rem;line-height:1.8;color:rgba(0,255,65,0.6);
-}
-.cc-key{color:var(--cyan);}
-.cc-val{color:#fff;}
-.cc-str{color:var(--green);}
-
-/* ── FOOTER ── */
-footer{
-  position:relative;z-index:10;text-align:center;
-  padding:30px;border-top:1px solid rgba(0,255,65,0.1);
-  font-size:.65rem;letter-spacing:2px;color:rgba(0,255,65,0.25);
-}
-
-/* ── SCROLL FADE ── */
-.reveal{opacity:0;transform:translateY(24px);transition:all .7s ease;}
-.revealed{opacity:1;transform:translateY(0);}
-
-/* ── NOISE GRAIN ── */
-#grain{
-  position:fixed;top:-50%;left:-50%;width:200%;height:200%;
-  z-index:4;pointer-events:none;opacity:.018;
-  animation:grain 0.8s steps(10) infinite;
-}
-@keyframes grain{
-  0%{transform:translate(0,0);}10%{transform:translate(-5%,-5%);}20%{transform:translate(-10%,5%);}
-  30%{transform:translate(5%,-10%);}40%{transform:translate(-5%,15%);}50%{transform:translate(-10%,5%);}
-  60%{transform:translate(15%,0);}70%{transform:translate(0,10%);}80%{transform:translate(-15%,0);}
-  90%{transform:translate(10%,5%);}100%{transform:translate(5%,0);}
-}
-
-/* ── RESPONSIVE ── */
-@media(max-width:600px){
-  nav{padding:0 16px;}
-  .nav-links{display:none;}
-  header{padding:70px 20px 30px;}
-  section{padding:60px 20px;}
-  .hud-top,.hud-bottom{display:none;}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUDIP ADHIKARI | .NET DEVELOPER</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --green: #00ff41;
+      --green-dim: #00b32d;
+      --green-faint: rgba(0, 255, 65, 0.07);
+      --green-glow: rgba(0, 255, 65, 0.5);
+      --cyan: #00d4ff;
+      --blue: #3498db;
+      --dark: #020c02;
+      --darker: #010801;
+    }
+    html { background: var(--dark); scroll-behavior: smooth; }
+    body {
+      overflow-x: hidden;
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--green);
+      cursor: none;
+    }
+    /* ── CUSTOM CURSOR ── */
+    #cursor {
+      position: fixed; width: 20px; height: 20px;
+      border: 1px solid var(--green); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width .15s, height .15s, border-color .15s;
+      mix-blend-mode: screen;
+    }
+    #cursor-dot {
+      position: fixed; width: 4px; height: 4px;
+      background: var(--green); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+    }
+    /* ── MATRIX CANVAS ── */
+    #matrix {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%; z-index: 0;
+    }
+    /* ── SCANLINES OVERLAY ── */
+    #scanlines {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%; z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.08) 2px, rgba(0, 0, 0, 0.08) 4px);
+    }
+    /* ── VIGNETTE ── */
+    #vignette {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%; z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.85) 100%);
+    }
+    /* ── MAIN CONTENT ── */
+    #app { position: relative; z-index: 10; }
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+      padding: 0 40px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(0, 255, 65, 0.15);
+      backdrop-filter: blur(2px);
+      background: rgba(2, 12, 2, 0.8);
+    }
+    .logo-mark {
+      font-family: 'Orbitron', monospace; font-weight: 900;
+      font-size: 1.1rem; letter-spacing: 3px; color: #fff;
+    }
+    .logo-mark span { color: var(--green); }
+    .nav-links { display: flex; gap: 0; list-style: none; }
+    .nav-links li a {
+      display: block; padding: 8px 18px; font-size: .75rem;
+      letter-spacing: 2px; text-decoration: none;
+      color: rgba(0, 255, 65, 0.5); text-transform: uppercase;
+      position: relative; transition: color .2s;
+      border-right: 1px solid rgba(0, 255, 65, 0.1);
+    }
+    .nav-links li:first-child a { border-left: 1px solid rgba(0, 255, 65, 0.1); }
+    .nav-links li a::before {
+      content: ''; position: absolute; bottom: 0; left: 0;
+      width: 0; height: 1px; background: var(--green);
+      transition: width .3s;
+    }
+    .nav-links li a:hover,
+    .nav-links li a.active { color: var(--green); }
+    .nav-links li a:hover::before,
+    .nav-links li a.active::before { width: 100%; }
+    .nav-status {
+      font-size: .65rem; color: var(--green-dim); letter-spacing: 1px;
+    }
+    .nav-status::before { content: '● '; animation: blink 1s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    /* ── HERO ── */
+    header {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 80px 40px 40px; position: relative; overflow: hidden;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+      max-width: 1200px; width: 100%; align-items: center;
+    }
+    @media(max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 40px; } }
+    .hero-left { position: relative; }
+    .sys-label {
+      font-size: .65rem; letter-spacing: 3px; color: var(--green-dim);
+      margin-bottom: 12px; text-transform: uppercase;
+    }
+    .sys-label::before { content: '[SYS]: '; }
+    .hero-name {
+      font-family: 'Orbitron', monospace; font-weight: 900;
+      font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1;
+      color: #fff; letter-spacing: 4px; margin-bottom: 6px;
+      text-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+      position: relative;
+    }
+    .hero-name-line2 { color: var(--green); }
+    .hero-role {
+      font-size: .9rem; letter-spacing: 4px; color: var(--green-dim);
+      margin-bottom: 30px; text-transform: uppercase;
+    }
+    .stack-line {
+      font-size: .75rem; color: rgba(0, 255, 65, 0.6);
+      margin-bottom: 20px; border-left: 2px solid var(--green-dim);
+      padding-left: 12px; line-height: 1.8;
+    }
+    .stack-line span { color: var(--green); }
+    .hero-btns { display: flex; gap: 16px; margin-top: 30px; flex-wrap: wrap; }
+    .btn-matrix {
+      position: relative; display: inline-block;
+      padding: 11px 28px; font-family: 'Share Tech Mono', monospace;
+      font-size: .8rem; letter-spacing: 2px; text-decoration: none;
+      text-transform: uppercase; transition: all .2s; overflow: hidden;
+    }
+    .btn-matrix-primary {
+      background: var(--green); color: var(--darker);
+      border: 1px solid var(--green); font-weight: 700;
+    }
+    .btn-matrix-primary:hover {
+      background: transparent; color: var(--green);
+      box-shadow: 0 0 20px var(--green-glow);
+    }
+    .btn-matrix-secondary {
+      background: transparent; color: var(--green);
+      border: 1px solid rgba(0, 255, 65, 0.4);
+    }
+    .btn-matrix-secondary:hover {
+      border-color: var(--green); box-shadow: 0 0 20px var(--green-glow);
+    }
+    .btn-matrix::before {
+      content: ''; position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.15), transparent);
+      transition: left .4s;
+    }
+    .btn-matrix:hover::before { left: 100%; }
+    .social-row {
+      display: flex; gap: 20px; margin-top: 24px; align-items: center;
+    }
+    .social-row::before {
+      content: '> CONNECT //'; font-size: .65rem;
+      letter-spacing: 2px; color: var(--green-dim); margin-right: 4px;
+    }
+    .social-row a {
+      color: rgba(0, 255, 65, 0.4); font-size: 1.1rem;
+      transition: all .2s; position: relative;
+    }
+    .social-row a:hover {
+      color: var(--green); text-shadow: 0 0 10px var(--green-glow);
+      transform: translateY(-2px);
+    }
+    /* ── TERMINAL ── */
+    .terminal {
+      background: rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(0, 255, 65, 0.25);
+      border-radius: 4px; overflow: hidden;
+      box-shadow: 0 0 40px rgba(0, 255, 65, 0.1), inset 0 0 40px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+    .terminal::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(0, 255, 65, 0.02) 28px, rgba(0, 255, 65, 0.02) 29px);
+      pointer-events: none;
+    }
+    .terminal-bar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 16px;
+      background: rgba(0, 255, 65, 0.05);
+      border-bottom: 1px solid rgba(0, 255, 65, 0.15);
+    }
+    .t-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .t-dot.red { background: #ff5f57; }
+    .t-dot.yellow { background: #febc2e; }
+    .t-dot.green { background: #28c840; }
+    .terminal-title {
+      font-size: .7rem; letter-spacing: 2px; color: var(--green-dim);
+      margin-left: auto; margin-right: auto;
+    }
+    .terminal-body {
+      padding: 20px; min-height: 320px; position: relative;
+    }
+    .t-line {
+      font-size: .8rem; line-height: 1.7;
+      color: rgba(0, 255, 65, 0.7); white-space: pre-wrap;
+    }
+    .t-line.cmd { color: var(--green); }
+    .t-line.comment { color: rgba(0, 255, 65, 0.35); font-style: italic; }
+    .t-line.hi { color: #fff; }
+    .t-line.cyan { color: var(--cyan); }
+    .t-cursor {
+      display: inline-block; width: 8px; height: 14px;
+      background: var(--green); vertical-align: middle;
+      animation: blink .7s infinite; margin-left: 2px;
+    }
+    /* ── CORNER DECORATIONS ── */
+    .corner { position: absolute; width: 16px; height: 16px; pointer-events: none; }
+    .corner.tl { top: 8px; left: 8px; border-top: 1px solid var(--green); border-left: 1px solid var(--green); }
+    .corner.tr { top: 8px; right: 8px; border-top: 1px solid var(--green); border-right: 1px solid var(--green); }
+    .corner.bl { bottom: 8px; left: 8px; border-bottom: 1px solid var(--green); border-left: 1px solid var(--green); }
+    .corner.br { bottom: 8px; right: 8px; border-bottom: 1px solid var(--green); border-right: 1px solid var(--green); }
+    /* ── HUD ELEMENTS ── */
+    .hud-top {
+      position: absolute; top: 80px; right: 40px;
+      font-size: .6rem; letter-spacing: 1px;
+      color: rgba(0, 255, 65, 0.3);
+      text-align: right; line-height: 1.8;
+    }
+    .hud-bottom {
+      position: absolute; bottom: 30px; left: 40px;
+      font-size: .6rem; letter-spacing: 1px;
+      color: rgba(0, 255, 65, 0.25); line-height: 1.8;
+    }
+    #hud-time { color: rgba(0, 255, 65, 0.5); }
+    .progress-bar {
+      width: 120px; height: 1px; background: rgba(0, 255, 65, 0.15);
+      margin-top: 4px; position: relative; overflow: hidden;
+    }
+    .progress-bar::after {
+      content: ''; position: absolute; left: 0; top: 0; height: 100%;
+      background: var(--green); animation: scan 3s linear infinite;
+    }
+    @keyframes scan {
+      0% { width: 0; left: 0; }
+      50% { width: 100%; }
+      100% { width: 0; left: 100%; }
+    }
+    /* ── GLITCH TEXT ── */
+    .glitch { position: relative; }
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text); position: absolute; top: 0; left: 0;
+      width: 100%; overflow: hidden;
+    }
+    .glitch::before {
+      color: #ff0044; clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+      animation: glitch-top 4s infinite; transform: translateX(-2px);
+    }
+    .glitch::after {
+      color: #00d4ff; clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+      animation: glitch-bot 4s infinite; transform: translateX(2px);
+    }
+    @keyframes glitch-top {
+      0%, 90%, 100% { transform: translateX(-2px); opacity: 0; }
+      91% { transform: translateX(-6px); opacity: 1; }
+      93% { transform: translateX(4px); opacity: 1; }
+      95% { transform: translateX(-2px); opacity: 0; }
+    }
+    @keyframes glitch-bot {
+      0%, 92%, 100% { transform: translateX(2px); opacity: 0; }
+      93% { transform: translateX(6px); opacity: 1; }
+      95% { transform: translateX(-4px); opacity: 1; }
+      97% { transform: translateX(2px); opacity: 0; }
+    }
+    /* ── SECTIONS ── */
+    section {
+      position: relative; z-index: 10;
+      padding: 80px 40px; max-width: 1200px; margin: 0 auto;
+    }
+    .section-header {
+      display: flex; align-items: center; gap: 16px; margin-bottom: 50px;
+    }
+    .section-number {
+      font-family: 'Orbitron', monospace; font-size: .7rem;
+      color: var(--green-dim); letter-spacing: 2px;
+    }
+    .section-title {
+      font-family: 'Orbitron', monospace; font-size: 1.4rem;
+      font-weight: 700; color: #fff; letter-spacing: 3px;
+    }
+    .section-line {
+      flex: 1; height: 1px;
+      background: linear-gradient(90deg, rgba(0, 255, 65, 0.3), transparent);
+    }
+    /* ── SKILLS ── */
+    .skills-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .skill-card {
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(0, 255, 65, 0.12);
+      padding: 20px; position: relative; overflow: hidden;
+      transition: border-color .3s;
+    }
+    .skill-card:hover { border-color: rgba(0, 255, 65, 0.4); }
+    .skill-card::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 2px; height: 0; background: var(--green);
+      transition: height .4s;
+    }
+    .skill-card:hover::before { height: 100%; }
+    .skill-cat {
+      font-size: .65rem; letter-spacing: 3px;
+      color: var(--green-dim); margin-bottom: 12px;
+    }
+    .skill-name {
+      font-size: .95rem; color: #fff; margin-bottom: 14px;
+    }
+    .skill-bar-wrap {
+      height: 2px; background: rgba(0, 255, 65, 0.1);
+      position: relative; overflow: hidden;
+    }
+    .skill-bar {
+      height: 100%; background: var(--green); width: 0;
+      transition: width 1.2s cubic-bezier(.25, .46, .45, .94);
+    }
+    .skill-pct {
+      font-size: .65rem; color: var(--green-dim);
+      margin-top: 6px; text-align: right;
+    }
+    /* ── PROJECTS ── */
+    .projects-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .proj-card {
+      background: rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(0, 255, 65, 0.12);
+      padding: 24px; position: relative; overflow: hidden;
+      transition: all .3s;
+    }
+    .proj-card::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0, 255, 65, 0.04), transparent);
+      opacity: 0; transition: opacity .3s;
+    }
+    .proj-card:hover {
+      border-color: rgba(0, 255, 65, 0.35);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 40px rgba(0, 255, 65, 0.08);
+    }
+    .proj-card:hover::after { opacity: 1; }
+    .proj-id {
+      font-size: .6rem; letter-spacing: 3px;
+      color: var(--green-dim); margin-bottom: 12px;
+    }
+    .proj-title {
+      font-family: 'Orbitron', monospace; font-size: 1rem;
+      color: #fff; margin-bottom: 10px; letter-spacing: 1px;
+    }
+    .proj-desc {
+      font-size: .78rem; color: rgba(0, 255, 65, 0.55);
+      line-height: 1.7; margin-bottom: 16px;
+    }
+    .proj-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: .62rem; letter-spacing: 1px;
+      padding: 3px 10px; border: 1px solid rgba(0, 255, 65, 0.2);
+      color: rgba(0, 255, 65, 0.6);
+    }
+    /* ── EXPERIENCE TIMELINE ── */
+    .timeline { position: relative; padding-left: 30px; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, var(--green), transparent);
+    }
+    .t-entry {
+      position: relative; margin-bottom: 40px; padding-left: 20px;
+    }
+    .t-entry::before {
+      content: ''; position: absolute; left: -34px; top: 6px;
+      width: 8px; height: 8px; background: var(--green);
+      border: 2px solid var(--darker);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--green-glow); }
+      50% { box-shadow: 0 0 0 6px rgba(0, 255, 65, 0); }
+    }
+    .t-date {
+      font-size: .65rem; letter-spacing: 3px;
+      color: var(--green-dim); margin-bottom: 6px;
+    }
+    .t-title {
+      font-family: 'Orbitron', monospace; font-size: .95rem;
+      color: #fff; margin-bottom: 4px;
+    }
+    .t-company {
+      font-size: .8rem; color: var(--green); margin-bottom: 8px;
+    }
+    .t-desc {
+      font-size: .75rem; color: rgba(0, 255, 65, 0.5);
+      line-height: 1.8;
+    }
+    /* ── CONTACT ── */
+    .contact-wrap {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 60px; align-items: start;
+    }
+    @media(max-width: 800px) { .contact-wrap { grid-template-columns: 1fr; } }
+    .contact-info { font-size: .8rem; line-height: 2; }
+    .contact-info a {
+      color: var(--green); text-decoration: none;
+    }
+    .contact-info a:hover { text-shadow: 0 0 8px var(--green-glow); }
+    .contact-code {
+      background: rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(0, 255, 65, 0.15);
+      padding: 24px; font-size: .78rem;
+      line-height: 1.8; color: rgba(0, 255, 65, 0.6);
+    }
+    .cc-key { color: var(--cyan); }
+    .cc-val { color: #fff; }
+    .cc-str { color: var(--green); }
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 10; text-align: center;
+      padding: 30px; border-top: 1px solid rgba(0, 255, 65, 0.1);
+      font-size: .65rem; letter-spacing: 2px;
+      color: rgba(0, 255, 65, 0.25);
+    }
+    /* ── SCROLL FADE ── */
+    .reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: all .7s ease;
+    }
+    .revealed { opacity: 1; transform: translateY(0); }
+    /* ── NOISE GRAIN ── */
+    #grain {
+      position: fixed; top: -50%; left: -50%;
+      width: 200%; height: 200%; z-index: 4;
+      pointer-events: none; opacity: .018;
+      animation: grain 0.8s steps(10) infinite;
+    }
+    @keyframes grain {
+      0% { transform: translate(0, 0); }
+      10% { transform: translate(-5%, -5%); }
+      20% { transform: translate(-10%, 5%); }
+      30% { transform: translate(5%, -10%); }
+      40% { transform: translate(-5%, 15%); }
+      50% { transform: translate(-10%, 5%); }
+      60% { transform: translate(15%, 0); }
+      70% { transform: translate(0, 10%); }
+      80% { transform: translate(-15%, 0); }
+      90% { transform: translate(10%, 5%); }
+      100% { transform: translate(5%, 0); }
+    }
+    /* ── RESPONSIVE ── */
+    @media(max-width: 600px) {
+      nav { padding: 0 16px; }
+      .nav-links { display: none; }
+      header { padding: 70px 20px 30px; }
+      section { padding: 60px 20px; }
+      .hud-top, .hud-bottom { display: none; }
+    }
+  </style>
 </head>
 <body>
+  <!-- Layers -->
+  <canvas id="matrix"></canvas>
+  <div id="scanlines"></div>
+  <div id="vignette"></div>
+  <canvas id="grain"></canvas>
+  <div id="cursor"></div>
+  <div id="cursor-dot"></div>
 
-<!-- Layers -->
-<canvas id="matrix"></canvas>
-<div id="scanlines"></div>
-<div id="vignette"></div>
-<canvas id="grain"></canvas>
-<canvas id="glitch-overlay"></canvas>
-<div id="cursor"></div>
-<div id="cursor-dot"></div>
+  <div id="app">
+    <!-- NAV -->
+    <nav>
+      <div class="logo-mark">S<span>.</span>ADHIKARI</div>
+      <ul class="nav-links">
+        <li><a href="#home" class="active">HOME</a></li>
+        <li><a href="#skills">SKILLS</a></li>
+        <li><a href="#projects">PROJECTS</a></li>
+        <li><a href="#experience">LOG</a></li>
+        <li><a href="#contact">CONNECT</a></li>
+      </ul>
+      <div class="nav-status">SYSTEM_ONLINE</div>
+    </nav>
 
-<div id="app">
+    <!-- HEADER -->
+    <header id="home">
+      <div class="hud-top">
+        <div id="hud-time"></div>
+        <div>LAT: 27.7172°N | LNG: 85.3240°E</div>
+        <div>NODE: NPL-KTM-001</div>
+        <div class="progress-bar"></div>
+      </div>
+      <div class="hud-bottom">
+        <div>RENDER_ENGINE: v4.1.7</div>
+        <div>UPTIME: <span id="uptime">000:00:00</span></div>
+        <div>STATUS: ACCEPTING_CONNECTIONS</div>
+      </div>
 
-<!-- NAV -->
-<nav>
-  <div class="logo-mark">S<span>.</span>ADHIKARI</div>
-  <ul class="nav-links">
-    <li><a href="#home" class="active">HOME</a></li>
-    <li><a href="#skills">SKILLS</a></li>
-    <li><a href="#projects">PROJECTS</a></li>
-    <li><a href="#experience">LOG</a></li>
-    <li><a href="#contact">CONNECT</a></li>
-  </ul>
-  <div class="nav-status">SYSTEM_ONLINE</div>
-</nav>
-
-<!-- HEADER -->
-<header id="home">
-  <!-- HUD elements -->
-  <div class="hud-top">
-    <div id="hud-time"></div>
-    <div>LAT: 27.7172°N | LNG: 85.3240°E</div>
-    <div>NODE: NPL-KTM-001</div>
-    <div class="progress-bar"></div>
-  </div>
-  <div class="hud-bottom">
-    <div>RENDER_ENGINE: v4.1.7</div>
-    <div>UPTIME: <span id="uptime">000:00:00</span></div>
-    <div>STATUS: ACCEPTING_CONNECTIONS</div>
-  </div>
-
-  <div class="hero-grid">
-    <!-- LEFT: Identity -->
-    <div class="hero-left" style="position:relative;">
-      <div class="corner tl"></div>
-      <div class="corner tr"></div>
-      <div class="corner bl"></div>
-      <div class="corner br"></div>
-      <div style="padding:20px;">
-        <div class="sys-label">IDENTITY_MODULE LOADED</div>
-        <div class="hero-name glitch" data-text="SUDIP">SUDIP</div>
-        <div class="hero-name glitch hero-name-line2" data-text="ADHIKARI" style="margin-bottom:10px;">ADHIKARI</div>
-        <div class="hero-role" id="role-decrypt" data-decrypt>.NET DEVELOPER + SOFTWARE ENGINEER</div>
-        <div class="stack-line">
-          <span>C#</span> | <span>ASP.NET Core</span> | <span>MVC</span><br/>
-          <span>Web API</span> | <span>Entity Framework</span><br/>
-          <span>SQL Server</span> | <span>JavaScript</span>
+      <div class="hero-grid">
+        <!-- LEFT: Identity -->
+        <div class="hero-left" style="position:relative;">
+          <div class="corner tl"></div>
+          <div class="corner tr"></div>
+          <div class="corner bl"></div>
+          <div class="corner br"></div>
+          <div style="padding:20px;">
+            <div class="sys-label">IDENTITY_MODULE LOADED</div>
+            <div class="hero-name glitch" data-text="SUDIP">SUDIP</div>
+            <div class="hero-name glitch hero-name-line2" data-text="ADHIKARI" style="margin-bottom:10px;">ADHIKARI</div>
+            <div class="hero-role" id="role-decrypt" data-decrypt>.NET DEVELOPER + SOFTWARE ENGINEER</div>
+            <div class="stack-line">
+              <span>C#</span> | <span>ASP.NET Core</span> | <span>MVC</span><br />
+              <span>SQL Server</span> | <span>JavaScript</span>
+            </div>
+            <p style="font-size:.75rem;color:rgba(0,255,65,0.45);line-height:1.7;max-width:420px;">
+              Building robust software solutions with modern technologies.
+              Passionate about performance, and shipping things that actually work.
+            </p>
+            <div class="hero-btns">
+              <a href="#projects" class="btn-matrix btn-matrix-primary">[ VIEW PORTFOLIO ]</a>
+              <a href="resume.pdf" class="btn-matrix btn-matrix-secondary" download>[ DOWNLOAD RESUME ]</a>
+            </div>
+            <div class="social-row">
+              <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
+              <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+              <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+              <a href="mailto:sudipadk051@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+            </div>
+          </div>
         </div>
-        <p style="font-size:.75rem;color:rgba(0,255,65,0.45);line-height:1.7;max-width:420px;">
-          Building robust software solutions with modern technologies.
-          Passionate about clean architecture, performance, and shipping things that actually work.
-        </p>
-        <div class="hero-btns">
-          <a href="#projects" class="btn-matrix btn-matrix-primary">[ VIEW PORTFOLIO ]</a>
-          <a href="resume.pdf" class="btn-matrix btn-matrix-secondary" download>[ DOWNLOAD RESUME ]</a>
+
+        <!-- RIGHT: Terminal -->
+        <div class="terminal reveal" id="terminal-panel">
+          <div class="terminal-bar">
+            <div class="t-dot red"></div>
+            <div class="t-dot yellow"></div>
+            <div class="t-dot green"></div>
+            <div class="terminal-title">SUDIP@NEO-KTM:~$</div>
+          </div>
+          <div class="terminal-body" id="terminal-body">
+            <span class="t-cursor" id="term-cursor"></span>
+          </div>
         </div>
-        <div class="social-row">
-          <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
-          <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
-          <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
-          <a href="mailto:sudipadk051@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+      </div>
+    </header>
+
+    <!-- SKILLS (removed Web API, Entity Framework, Clean Architecture/Patterns) -->
+    <section id="skills">
+      <div class="section-header reveal">
+        <div class="section-number">01 //</div>
+        <div class="section-title">TECH_MATRIX</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="skills-grid" id="skills-grid"></div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects">
+      <div class="section-header reveal">
+        <div class="section-number">02 //</div>
+        <div class="section-title">ACTIVE_INSTANCES</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="projects-grid" id="projects-grid"></div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience">
+      <div class="section-header reveal">
+        <div class="section-number">03 //</div>
+        <div class="section-title">SYSTEM_LOG</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <div class="section-header reveal">
+        <div class="section-number">04 //</div>
+        <div class="section-title">ESTABLISH_CONNECTION</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="contact-wrap reveal">
+        <div class="contact-info">
+          <div style="font-size:.65rem;letter-spacing:3px;color:var(--green-dim);margin-bottom:20px;">// TRANSMISSION CHANNELS</div>
+          <div style="margin-bottom:10px;"><span style="color:var(--green-dim);">EMAIL    </span><a href="mailto:sudipadk051@gmail.com">sudipadk051@gmail.com</a></div>
+          <div style="margin-bottom:10px;"><span style="color:var(--green-dim);">GITHUB   </span><a href="#">github.com/sudip-adhikar</a></div>
+          <div style="margin-bottom:10px;"><span style="color:var(--green-dim);">LINKEDIN </span><a href="#">linkedin.com/in/sudip-adhikari</a></div>
+          <div style="margin-bottom:30px;"><span style="color:var(--green-dim);">LOCATION </span><span style="color:rgba(0,255,65,0.6);">Kathmandu, Nepal</span></div>
+          <div style="font-size:.7rem;color:rgba(0,255,65,0.35);line-height:2;">
+            <div>// Actively seeking new opportunities.</div>
+            <div>// Response latency: &lt; 24h</div>
+            <div>// Encryption: TLS 1.3</div>
+          </div>
+        </div>
+        <div class="contact-code">
+          <div style="color:var(--green-dim);font-size:.65rem;letter-spacing:2px;margin-bottom:16px;">// CONTACT.JSON</div>
+          <div>{</div>
+          <div>&nbsp;&nbsp;<span class="cc-key">"name"</span>: <span class="cc-str">"Sudip Adhikari"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="cc-key">"role"</span>: <span class="cc-str">".NET Developer"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="cc-key">"status"</span>: <span class="cc-str">"open_to_work"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="cc-key">"email"</span>: <span class="cc-str">"sudipadk051@gmail.com"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="cc-key">"skills"</span>: [</div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="cc-str">"C#"</span>, <span class="cc-str">"ASP.NET"</span>, <span class="cc-str">"SQL"</span></div>
+          <div>&nbsp;&nbsp;],</div>
+          <div>&nbsp;&nbsp;<span class="cc-key">"available"</span>: <span class="cc-val">true</span>,</div>
+          <div>&nbsp;&nbsp;<span class="cc-key">"coffee"</span>: <span class="cc-val">required</span></div>
+          <div>}</div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- RIGHT: Terminal -->
-    <div class="terminal reveal" id="terminal-panel">
-      <div class="terminal-bar">
-        <div class="t-dot red"></div>
-        <div class="t-dot yellow"></div>
-        <div class="t-dot green"></div>
-        <div class="terminal-title">SUDIP@NEO-KTM:~$</div>
-      </div>
-      <div class="terminal-body" id="terminal-body">
-        <span class="t-cursor" id="term-cursor"></span>
-      </div>
-    </div>
+    <footer>
+      <div style="margin-bottom:8px;">&lt;/SUDIP_ADHIKARI&gt; — ALL RIGHTS RESERVED © <span id="yr"></span></div>
+      <div>BUILT WITH: HTML | CSS | JS | CAFFEINE + DETERMINATION</div>
+    </footer>
   </div>
-</header>
 
-<!-- SKILLS -->
-<section id="skills">
-  <div class="section-header reveal">
-    <div class="section-number">01 //</div>
-    <div class="section-title">TECH_MATRIX</div>
-    <div class="section-line"></div>
-  </div>
-  <div class="skills-grid" id="skills-grid"></div>
-</section>
+  <script>
+    // ══════════════════════════════════════════════════════════
+    // MATRIX RAIN
+    // ══════════════════════════════════════════════════════════
+    (function() {
+      const c = document.getElementById('matrix');
+      const ctx = c.getContext('2d');
+      const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+      resize(); window.addEventListener('resize', resize);
+      const CHARS = 'ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ01アイウエオカキクケコサシスセソタチツテトナニヌネノ';
+      const fs = 16, cols = Math.floor(window.innerWidth / fs) + 1;
+      const drops = Array.from({ length: cols }, () => Math.random() * -100);
+      const speeds = Array.from({ length: cols }, () => 0.5 + Math.random() * 0.8);
+      const brightCol = new Set();
+      setInterval(() => {
+        if (brightCol.size < cols * 0.05) {
+          brightCol.add(Math.floor(Math.random() * cols));
+        }
+        brightCol.forEach(c => { if (Math.random() > .97) brightCol.delete(c); });
+      }, 300);
 
-<!-- PROJECTS -->
-<section id="projects">
-  <div class="section-header reveal">
-    <div class="section-number">02 //</div>
-    <div class="section-title">ACTIVE_INSTANCES</div>
-    <div class="section-line"></div>
-  </div>
-  <div class="projects-grid" id="projects-grid"></div>
-</section>
-
-<!-- EXPERIENCE -->
-<section id="experience">
-  <div class="section-header reveal">
-    <div class="section-number">03 //</div>
-    <div class="section-title">SYSTEM_LOG</div>
-    <div class="section-line"></div>
-  </div>
-  <div class="timeline" id="timeline"></div>
-</section>
-
-<!-- CONTACT -->
-<section id="contact">
-  <div class="section-header reveal">
-    <div class="section-number">04 //</div>
-    <div class="section-title">ESTABLISH_CONNECTION</div>
-    <div class="section-line"></div>
-  </div>
-  <div class="contact-wrap reveal">
-    <div class="contact-info">
-      <div style="font-size:.65rem;letter-spacing:3px;color:var(--green-dim);margin-bottom:20px;">// TRANSMISSION CHANNELS</div>
-      <div style="margin-bottom:10px;"><span style="color:var(--green-dim);">EMAIL    </span><a href="mailto:sudipadk051@gmail.com">sudipadk051@gmail.com</a></div>
-      <div style="margin-bottom:10px;"><span style="color:var(--green-dim);">GITHUB   </span><a href="#">github.com/sudip-adhikari</a></div>
-      <div style="margin-bottom:10px;"><span style="color:var(--green-dim);">LINKEDIN </span><a href="#">linkedin.com/in/sudip-adhikari</a></div>
-      <div style="margin-bottom:30px;"><span style="color:var(--green-dim);">LOCATION </span><span style="color:rgba(0,255,65,0.6);">Kathmandu, Nepal</span></div>
-      <div style="font-size:.7rem;color:rgba(0,255,65,0.35);line-height:2;">
-        <div>// Actively seeking new opportunities.</div>
-        <div>// Response latency: &lt; 24h</div>
-        <div>// Encryption: TLS 1.3</div>
-      </div>
-    </div>
-    <div class="contact-code">
-      <div style="color:var(--green-dim);font-size:.65rem;letter-spacing:2px;margin-bottom:16px;">// CONTACT.JSON</div>
-      <div>{</div>
-      <div>&nbsp;&nbsp;<span class="cc-key">"name"</span>: <span class="cc-str">"Sudip Adhikari"</span>,</div>
-      <div>&nbsp;&nbsp;<span class="cc-key">"role"</span>: <span class="cc-str">".NET Developer"</span>,</div>
-      <div>&nbsp;&nbsp;<span class="cc-key">"status"</span>: <span class="cc-str">"open_to_work"</span>,</div>
-      <div>&nbsp;&nbsp;<span class="cc-key">"email"</span>: <span class="cc-str">"sudipadk051@gmail.com"</span>,</div>
-      <div>&nbsp;&nbsp;<span class="cc-key">"skills"</span>: [</div>
-      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="cc-str">"C#"</span>, <span class="cc-str">"ASP.NET"</span>, <span class="cc-str">"SQL"</span></div>
-      <div>&nbsp;&nbsp;],</div>
-      <div>&nbsp;&nbsp;<span class="cc-key">"available"</span>: <span class="cc-val">true</span>,</div>
-      <div>&nbsp;&nbsp;<span class="cc-key">"coffee"</span>: <span class="cc-val">required</span></div>
-      <div>}</div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div style="margin-bottom:8px;">&lt;/SUDIP_ADHIKARI&gt; — ALL RIGHTS RESERVED © <span id="yr"></span></div>
-  <div>BUILT WITH: HTML | CSS | JS | CAFFEINE + DETERMINATION</div>
-</footer>
-
-</div><!-- end #app -->
-
-<script>
-// ══════════════════════════════════════════════════════════
-// MATRIX RAIN — enhanced with variable brightness & color
-// ══════════════════════════════════════════════════════════
-(function(){
-  const c=document.getElementById('matrix');
-  const ctx=c.getContext('2d');
-  const resize=()=>{c.width=window.innerWidth;c.height=window.innerHeight;};
-  resize();window.addEventListener('resize',resize);
-  const CHARS='ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ01アイウエオカキクケコサシスセソタチツテトナニヌネノ';
-  const fs=16,cols=Math.floor(window.innerWidth/fs)+1;
-  const drops=Array.from({length:cols},()=>Math.random()*-100);
-  const speeds=Array.from({length:cols},()=>0.5+Math.random()*0.8);
-  const brightCol=new Set();
-  setInterval(()=>{
-    if(brightCol.size<cols*0.05){
-      brightCol.add(Math.floor(Math.random()*cols));
-    }
-    brightCol.forEach(c=>{if(Math.random()>.97)brightCol.delete(c);});
-  },300);
-
-  function draw(){
-    ctx.fillStyle='rgba(2,12,2,0.05)';
-    ctx.fillRect(0,0,c.width,c.height);
-    drops.forEach((y,i)=>{
-      const ch=CHARS[Math.floor(Math.random()*CHARS.length)];
-      const bright=brightCol.has(i);
-      if(bright){
-        ctx.fillStyle='rgba(255,255,255,0.9)';
-        ctx.font=`bold ${fs}px monospace`;
-      } else {
-        const a=0.3+Math.random()*0.5;
-        ctx.fillStyle=`rgba(0,255,65,${a})`;
-        ctx.font=`${fs}px monospace`;
-      }
-      ctx.fillText(ch,i*fs,y*fs);
-      if(y*fs>c.height&&Math.random()>.975) drops[i]=0;
-      drops[i]+=speeds[i];
-    });
-  }
-  setInterval(draw,40);
-})();
-
-// ══════════════════════════════════════════════════════════
-// GRAIN CANVAS
-// ══════════════════════════════════════════════════════════
-(function(){
-  const c=document.getElementById('grain');
-  const ctx=c.getContext('2d');
-  c.width=200;c.height=200;
-  function makeGrain(){
-    const d=ctx.createImageData(200,200);
-    for(let i=0;i<d.data.length;i+=4){
-      const v=Math.random()*255;
-      d.data[i]=d.data[i+1]=d.data[i+2]=v;
-      d.data[i+3]=255;
-    }
-    ctx.putImageData(d,0,0);
-  }
-  setInterval(makeGrain,80);
-})();
-
-// ══════════════════════════════════════════════════════════
-// CURSOR
-// ══════════════════════════════════════════════════════════
-(function(){
-  const cur=document.getElementById('cursor');
-  const dot=document.getElementById('cursor-dot');
-  let mx=0,my=0,cx=0,cy=0;
-  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});
-  function animCursor(){
-    cx+=(mx-cx)*.15;cy+=(my-cy)*.15;
-    cur.style.left=cx+'px';cur.style.top=cy+'px';
-    requestAnimationFrame(animCursor);
-  }
-  animCursor();
-  document.addEventListener('mousedown',()=>{cur.style.width='12px';cur.style.height='12px';cur.style.borderColor='#fff';});
-  document.addEventListener('mouseup',()=>{cur.style.width='20px';cur.style.height='20px';cur.style.borderColor='var(--green)';});
-  document.querySelectorAll('a,.btn-matrix').forEach(el=>{
-    el.addEventListener('mouseenter',()=>{cur.style.width='36px';cur.style.height='36px';cur.style.borderColor='var(--green)';});
-    el.addEventListener('mouseleave',()=>{cur.style.width='20px';cur.style.height='20px';cur.style.borderColor='var(--green)';});
-  });
-})();
-
-// ══════════════════════════════════════════════════════════
-// GLITCH FLICKER
-// ══════════════════════════════════════════════════════════
-(function(){
-  const ov=document.getElementById('glitch-overlay');
-  const ctx=ov.getContext('2d');
-  ov.width=window.innerWidth;ov.height=window.innerHeight;
-  function glitch(){
-    const numSlices=Math.floor(Math.random()*6)+2;
-    ctx.clearRect(0,0,ov.width,ov.height);
-    for(let i=0;i<numSlices;i++){
-      const y=Math.random()*ov.height;
-      const h=Math.random()*12+2;
-      const shift=(Math.random()-.5)*40;
-      ctx.fillStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.3?255:0},${Math.random()<.5?255:0},0.04)`;
-      ctx.fillRect(shift,y,ov.width,h);
-    }
-    ov.style.opacity='1';
-    setTimeout(()=>{ctx.clearRect(0,0,ov.width,ov.height);ov.style.opacity='0';},60);
-  }
-  setInterval(()=>{if(Math.random()>.6)glitch();},1800);
-})();
-
-// ══════════════════════════════════════════════════════════
-// TERMINAL TYPEWRITER
-// ══════════════════════════════════════════════════════════
-(function(){
-  const body=document.getElementById('terminal-body');
-  const lines=[
-    {t:'cmd',text:'whoami'},
-    {t:'hi', text:'sudip_adhikari'},
-    {t:'cmd',text:'cat profile.json'},
-    {t:'comment',text:'// Loading identity...'},
-    {t:'cyan',text:'{ "role": ".NET Developer",'},
-    {t:'cyan',text:'  "exp": "3+ years",'},
-    {t:'cyan',text:'  "loc": "Kathmandu, Nepal",'},
-    {t:'cyan',text:'  "passion": "clean code" }'},
-    {t:'cmd',text:'ls ./skills/'},
-    {t:'hi', text:'[csharp] [aspnet] [sql] [js] [mvc]'},
-    {t:'hi', text:'[webapi] [ef-core] [git] [docker]'},
-    {t:'cmd',text:'ping employer.io'},
-    {t:'comment',text:'// Transmitting signal...'},
-    {t:'hi', text:'REPLY from employer.io: bytes=32 ms=1 TTL=128'},
-    {t:'cmd',text:'echo $STATUS'},
-    {t:'hi', text:'READY_TO_BUILD_GREAT_SOFTWARE ✓'},
-  ];
-  let li=0,ci=0;
-  body.innerHTML='';
-  const cur=document.createElement('span');cur.className='t-cursor';body.appendChild(cur);
-
-  function typeNext(){
-    if(li>=lines.length){
-      setTimeout(()=>{body.innerHTML='';body.appendChild(cur);li=0;ci=0;setTimeout(typeNext,1000);},4000);
-      return;
-    }
-    const line=lines[li];
-    if(ci===0){
-      const div=document.createElement('div');
-      div.className='t-line '+line.t;
-      div.id='tl-'+li;
-      if(line.t==='cmd') div.textContent='> ';
-      body.insertBefore(div,cur);
-    }
-    const div=document.getElementById('tl-'+li);
-    const full=(line.t==='cmd'?'> ':'')+line.text;
-    if(div.textContent.length<full.length){
-      div.textContent=full.substring(0,div.textContent.length+1);
-      body.scrollTop=body.scrollHeight;
-      setTimeout(typeNext,line.t==='cmd'?80:30);
-    } else {
-      ci=0;li++;
-      setTimeout(typeNext,line.t==='cmd'?600:80);
-    }
-  }
-  setTimeout(typeNext,1200);
-})();
-
-// ══════════════════════════════════════════════════════════
-// HUD CLOCK & UPTIME
-// ══════════════════════════════════════════════════════════
-(function(){
-  const start=Date.now();
-  function pad(n){return String(n).padStart(2,'0');}
-  setInterval(()=>{
-    const now=new Date();
-    document.getElementById('hud-time').textContent=
-      now.toISOString().replace('T',' ').substring(0,19)+' UTC';
-    const s=Math.floor((Date.now()-start)/1000);
-    const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
-    document.getElementById('uptime').textContent=`${pad(h)}:${pad(m)}:${pad(sec)}`;
-  },1000);
-  document.getElementById('yr').textContent=new Date().getFullYear();
-})();
-
-// ══════════════════════════════════════════════════════════
-// DECRYPT HOVER EFFECT
-// ══════════════════════════════════════════════════════════
-(function(){
-  const CHARS='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*+-=<>';
-  document.querySelectorAll('[data-decrypt]').forEach(el=>{
-    const orig=el.textContent;
-    el.addEventListener('mouseenter',()=>{
-      let itr=0;
-      const iv=setInterval(()=>{
-        el.textContent=orig.split('').map((c,i)=>{
-          if(i<itr) return orig[i];
-          if(c===' ') return ' ';
-          return CHARS[Math.floor(Math.random()*CHARS.length)];
-        }).join('');
-        itr+=2;
-        if(itr>orig.length){clearInterval(iv);el.textContent=orig;}
-      },30);
-    });
-  });
-})();
-
-// ══════════════════════════════════════════════════════════
-// SKILLS DATA + RENDER
-// ══════════════════════════════════════════════════════════
-(function(){
-  const skills=[
-    {cat:'BACKEND',name:'C# / .NET Core',pct:92},
-    {cat:'FRAMEWORK',name:'ASP.NET MVC',pct:88},
-    {cat:'API',name:'Web API / REST',pct:90},
-    {cat:'ORM',name:'Entity Framework',pct:85},
-    {cat:'DATABASE',name:'SQL Server / T-SQL',pct:87},
-    {cat:'FRONTEND',name:'JavaScript / HTML / CSS',pct:78},
-    {cat:'TOOLING',name:'Git / GitHub / Azure DevOps',pct:80},
-    {cat:'PATTERNS',name:'Clean Architecture / SOLID',pct:82},
-  ];
-  const grid=document.getElementById('skills-grid');
-  skills.forEach((s,i)=>{
-    const d=document.createElement('div');
-    d.className='skill-card reveal';
-    d.style.transitionDelay=(i*.06)+'s';
-    d.innerHTML=`
-      <div class="skill-cat">${s.cat}</div>
-      <div class="skill-name" data-decrypt>${s.name}</div>
-      <div class="skill-bar-wrap"><div class="skill-bar" data-pct="${s.pct}"></div></div>
-      <div class="skill-pct">${s.pct}%</div>`;
-    grid.appendChild(d);
-  });
-  // Decrypt hover on dynamically added elements
-  document.querySelectorAll('[data-decrypt]').forEach(el=>{
-    const orig=el.textContent;
-    const CHARS='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%';
-    el.addEventListener('mouseenter',()=>{
-      let itr=0;
-      const iv=setInterval(()=>{
-        el.textContent=orig.split('').map((c,idx)=>{
-          if(idx<itr) return orig[idx];
-          if(c===' ') return ' ';
-          return CHARS[Math.floor(Math.random()*CHARS.length)];
-        }).join('');
-        itr+=2;if(itr>orig.length){clearInterval(iv);el.textContent=orig;}
-      },30);
-    });
-  });
-})();
-
-// ══════════════════════════════════════════════════════════
-// PROJECTS DATA + RENDER
-// ══════════════════════════════════════════════════════════
-(function(){
-  const projs=[
-    {
-      id:'PROJ_001',title:'Inventory Management System',
-      desc:'Full-stack warehouse solution with real-time stock tracking, barcode scanning integration, and automated reorder workflows.',
-      tags:['ASP.NET Core','EF Core','SQL Server','SignalR']
-    },
-    {
-      id:'PROJ_002',title:'REST API Gateway',
-      desc:'Microservices API gateway with JWT auth, rate limiting, request logging middleware, and Swagger documentation.',
-      tags:['Web API','JWT','Middleware','Swagger']
-    },
-    {
-      id:'PROJ_003',title:'Task Automation Dashboard',
-      desc:'Internal tooling dashboard for automating repetitive business processes with scheduled jobs and email notifications.',
-      tags:['MVC','Hangfire','SMTP','Bootstrap']
-    },
-    {
-      id:'PROJ_004',title:'E-Commerce Backend',
-      desc:'Scalable product catalog, cart, and order management system with payment gateway integration and reporting.',
-      tags:['C#','.NET 8','EF Core','Clean Arch']
-    },
-  ];
-  const grid=document.getElementById('projects-grid');
-  projs.forEach((p,i)=>{
-    const d=document.createElement('div');
-    d.className='proj-card reveal';
-    d.style.transitionDelay=(i*.08)+'s';
-    d.innerHTML=`
-      <div class="proj-id">// ${p.id}</div>
-      <div class="proj-title">${p.title}</div>
-      <div class="proj-desc">${p.desc}</div>
-      <div class="proj-tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`;
-    grid.appendChild(d);
-  });
-})();
-
-// ══════════════════════════════════════════════════════════
-// EXPERIENCE TIMELINE
-// ══════════════════════════════════════════════════════════
-(function(){
-  const entries=[
-    {
-      date:'2023 — PRESENT',
-      title:'.NET Developer',
-      company:'// Current Position',
-      desc:'Architecting and maintaining enterprise-grade .NET applications. Leading API development, database optimization, and code reviews.'
-    },
-    {
-      date:'2022 — 2023',
-      title:'Junior Software Developer',
-      company:'// Previous Role',
-      desc:'Developed MVC web applications, integrated third-party APIs, and maintained SQL Server databases. Contributed to agile sprints.'
-    },
-    {
-      date:'2021 — 2022',
-      title:'Internship + Freelance',
-      company:'// Foundation Phase',
-      desc:'Built client projects using ASP.NET, sharpened C# fundamentals, and learned version control workflows in a real-world context.'
-    },
-  ];
-  const tl=document.getElementById('timeline');
-  entries.forEach((e,i)=>{
-    const d=document.createElement('div');
-    d.className='t-entry reveal';
-    d.style.transitionDelay=(i*.1)+'s';
-    d.innerHTML=`
-      <div class="t-date">${e.date}</div>
-      <div class="t-title">${e.title}</div>
-      <div class="t-company">${e.company}</div>
-      <div class="t-desc">${e.desc}</div>`;
-    tl.appendChild(d);
-  });
-})();
-
-// ══════════════════════════════════════════════════════════
-// INTERSECTION OBSERVER — reveal + skill bars
-// ══════════════════════════════════════════════════════════
-(function(){
-  const io=new IntersectionObserver(entries=>{
-    entries.forEach(entry=>{
-      if(entry.isIntersecting){
-        entry.target.classList.add('revealed');
-        entry.target.querySelectorAll('.skill-bar[data-pct]').forEach(bar=>{
-          bar.style.width=bar.dataset.pct+'%';
+      function draw() {
+        ctx.fillStyle = 'rgba(2,12,2,0.05)';
+        ctx.fillRect(0, 0, c.width, c.height);
+        drops.forEach((y, i) => {
+          const ch = CHARS[Math.floor(Math.random() * CHARS.length)];
+          const bright = brightCol.has(i);
+          if (bright) {
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.font = `bold ${fs}px monospace`;
+          } else {
+            const a = 0.3 + Math.random() * 0.5;
+            ctx.fillStyle = `rgba(0,255,65,${a})`;
+            ctx.font = `${fs}px monospace`;
+          }
+          ctx.fillText(ch, i * fs, y * fs);
+          if (y * fs > c.height && Math.random() > .975) drops[i] = 0;
+          drops[i] += speeds[i];
         });
-        // Also animate skill bars in the entry itself
-        if(entry.target.classList.contains('skill-card')){
-          const bar=entry.target.querySelector('.skill-bar[data-pct]');
-          if(bar) bar.style.width=bar.dataset.pct+'%';
+      }
+      setInterval(draw, 40);
+    })();
+
+    // ══════════════════════════════════════════════════════════
+    // GRAIN CANVAS
+    // ══════════════════════════════════════════════════════════
+    (function() {
+      const c = document.getElementById('grain');
+      const ctx = c.getContext('2d');
+      c.width = 200; c.height = 200;
+      function makeGrain() {
+        const d = ctx.createImageData(200, 200);
+        for (let i = 0; i < d.data.length; i += 4) {
+          const v = Math.random() * 255;
+          d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
+          d.data[i + 3] = 255;
+        }
+        ctx.putImageData(d, 0, 0);
+      }
+      setInterval(makeGrain, 80);
+    })();
+
+    // ══════════════════════════════════════════════════════════
+    // CURSOR
+    // ══════════════════════════════════════════════════════════
+    (function() {
+      const cur = document.getElementById('cursor');
+      const dot = document.getElementById('cursor-dot');
+      let mx = 0, my = 0, cx = 0, cy = 0;
+      document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+      });
+      function animCursor() {
+        cx += (mx - cx) * .15; cy += (my - cy) * .15;
+        cur.style.left = cx + 'px'; cur.style.top = cy + 'px';
+        requestAnimationFrame(animCursor);
+      }
+      animCursor();
+      document.addEventListener('mousedown', () => {
+        cur.style.width = '12px'; cur.style.height = '12px';
+        cur.style.borderColor = '#fff';
+      });
+      document.addEventListener('mouseup', () => {
+        cur.style.width = '20px'; cur.style.height = '20px';
+        cur.style.borderColor = 'var(--green)';
+      });
+      document.querySelectorAll('a,.btn-matrix').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          cur.style.width = '36px'; cur.style.height = '36px';
+          cur.style.borderColor = 'var(--green)';
+        });
+        el.addEventListener('mouseleave', () => {
+          cur.style.width = '20px'; cur.style.height = '20px';
+          cur.style.borderColor = 'var(--green)';
+        });
+      });
+    })();
+
+    // ══════════════════════════════════════════════════════════
+    // TERMINAL TYPEWRITER
+    // ══════════════════════════════════════════════════════════
+    (function() {
+      const body = document.getElementById('terminal-body');
+      const lines = [
+        { t: 'cmd', text: 'whoami' },
+        { t: 'hi', text: 'sudip_adhikari' },
+        { t: 'cmd', text: 'cat profile.json' },
+        { t: 'comment', text: '// Loading identity...' },
+        { t: 'cyan', text: '{ "role": ".NET Developer",' },
+        { t: 'cyan', text: '  "exp": "3+ years",' },
+        { t: 'cyan', text: '  "loc": "Kathmandu, Nepal",' },
+        { t: 'cyan', text: '  "passion": "clean code" }' },
+        { t: 'cmd', text: 'ls ./skills/' },
+        { t: 'hi', text: '[csharp] [aspnet] [sql] [js] [mvc]' },
+        { t: 'hi', text: '[git] [docker]' },  // removed ef-core, webapi
+        { t: 'cmd', text: 'ping employer.io' },
+        { t: 'comment', text: '// Transmitting signal...' },
+        { t: 'hi', text: 'REPLY from employer.io: bytes=32 ms=1 TTL=128' },
+        { t: 'cmd', text: 'echo $STATUS' },
+        { t: 'hi', text: 'READY_TO_BUILD_GREAT_SOFTWARE ✓' },
+      ];
+      let li = 0, ci = 0;
+      body.innerHTML = '';
+      const cur = document.createElement('span');
+      cur.className = 't-cursor';
+      body.appendChild(cur);
+
+      function typeNext() {
+        if (li >= lines.length) {
+          setTimeout(() => {
+            body.innerHTML = '';
+            body.appendChild(cur);
+            li = 0; ci = 0;
+            setTimeout(typeNext, 1000);
+          }, 4000);
+          return;
+        }
+        const line = lines[li];
+        if (ci === 0) {
+          const div = document.createElement('div');
+          div.className = 't-line ' + line.t;
+          div.id = 'tl-' + li;
+          if (line.t === 'cmd') div.textContent = '> ';
+          body.insertBefore(div, cur);
+        }
+        const div = document.getElementById('tl-' + li);
+        const full = (line.t === 'cmd' ? '> ' : '') + line.text;
+        if (div.textContent.length < full.length) {
+          div.textContent = full.substring(0, div.textContent.length + 1);
+          body.scrollTop = body.scrollHeight;
+          setTimeout(typeNext, line.t === 'cmd' ? 80 : 30);
+        } else {
+          ci = 0; li++;
+          setTimeout(typeNext, line.t === 'cmd' ? 600 : 80);
         }
       }
-    });
-  },{threshold:0.12});
-  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-})();
+      setTimeout(typeNext, 1200);
+    })();
 
-// ══════════════════════════════════════════════════════════
-// NAV ACTIVE STATE ON SCROLL
-// ══════════════════════════════════════════════════════════
-(function(){
-  const sections=document.querySelectorAll('header[id],section[id]');
-  const links=document.querySelectorAll('.nav-links a');
-  const io=new IntersectionObserver(entries=>{
-    entries.forEach(e=>{
-      if(e.isIntersecting){
-        links.forEach(l=>l.classList.remove('active'));
-        const active=document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
-        if(active) active.classList.add('active');
-      }
-    });
-  },{threshold:0.4});
-  sections.forEach(s=>io.observe(s));
-})();
+    // ══════════════════════════════════════════════════════════
+    // HUD CLOCK & UPTIME
+    // ══════════════════════════════════════════════════════════
+    (function() {
+      const start = Date.now();
+      function pad(n) { return String(n).padStart(2, '0'); }
+      setInterval(() => {
+        const now = new Date();
+        document.getElementById('hud-time').textContent =
+          now.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+        const s = Math.floor((Date.now() - start) / 1000);
+        const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+        document.getElementById('uptime').textContent = `${pad(h)}:${pad(m)}:${pad(sec)}`;
+      }, 1000);
+      document.getElementById('yr').textContent = new Date().getFullYear();
+    })();
 
-// ══════════════════════════════════════════════════════════
-// SMOOTH NAV SCROLL
-// ══════════════════════════════════════════════════════════
-document.querySelectorAll('a[href^="#"]').forEach(a=>{
-  a.addEventListener('click',e=>{
-    const tgt=document.querySelector(a.getAttribute('href'));
-    if(tgt){e.preventDefault();tgt.scrollIntoView({behavior:'smooth'});}
-  });
-});
-</script>
+    // ══════════════════════════════════════════════════════════
+    // DECRYPT HOVER EFFECT (static elements)
+    // ══════════════════════════════════════════════════════════
+    (function() {
+      const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*+-=<>';
+      document.querySelectorAll('[data-decrypt]').forEach(el => {
+        const orig = el.textContent;
+        el.addEventListener('mouseenter', () => {
+          let itr = 0;
+          const iv = setInterval(() => {
+            el.textContent = orig.split('').map((c, i) => {
+              if (i < itr) return orig[i];
+              if (c === ' ') return ' ';
+              return CHARS[Math.floor(Math.random() * CHARS.length)];
+            }).join('');
+            itr += 2;
+            if (itr > orig.length) { clearInterval(iv); el.textContent = orig; }
+          }, 30);
+        });
+      });
+    })();
+
+    // ══════════════════════════════════════════════════════════
+    // SKILLS DATA + RENDER  (REMOVED: Web API/REST, Entity Framework, Clean Architecture/Patterns)
+    // ══════════════════════════════════════════════════════════
+    (function() {
+      const skills = [
+        { cat: 'BACKEND', name: 'C# / .NET Core', pct: 92 },
+        { cat: 'FRAMEWORK', name: 'ASP.NET MVC', pct: 88 },
+        { cat: 'DATABASE', name: 'SQL Server / T-SQL', pct: 87 },
+        { cat: 'FRONTEND', name: 'JavaScript / HTML / CSS', pct: 78 },
+        { cat: 'TOOLING', name: 'Git / GitHub / Azure DevOps', pct: 80 },
+      ];
+      const grid = document.getElementById('skills-grid');
+      skills.forEach((s, i) => {
+        const d = document.createElement('div');
+        d.className = 'skill-card reveal';
+        d.style.transitionDelay = (i * .06) + 's';
+        d.innerHTML = `
+          <div class="skill-cat">${s.cat}</div>
+          <div class="skill-name" data-decrypt>${s.name}</div>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-pct="${s.pct}"></div></div>
+          <div class="skill-pct">${s.pct}%</div>`;
+        grid.appendChild(d);
+      });
+      // Decrypt hover on dynamically added skill names
+      document.querySelectorAll('.skill-name[data-decrypt]').forEach(el => {
+        const orig = el.textContent;
+        const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%';
+        el.addEventListener('mouseenter', () => {
+          let itr = 0;
+          const iv = setInterval(() => {
+            el.textContent = orig.split('').map((c, idx) => {
+              if (idx < itr) return orig[idx];
+              if (c === ' ') return ' ';
+              return CHARS[Math.floor(Math.random() * CHARS.length)];
+            }).join('');
+            itr += 2;
+            if (itr > orig.length) { clearInterval(iv); el.textContent = orig; }
+          }, 30);
+        });
+      });
+    })();
+
+    // ══════════════════════════════════════════════════════════
+    // PROJECTS DATA + RENDER
+    // ══════════════════════════════════════════════════════════
+    (function() {
+      const projs = [
+        {
+          id: 'PROJ_001', title: 'Inventory Management System',
+          desc: 'Full-stack warehouse solution with real-time stock tracking, barcode scanning integration, and automated reorder workflows.',
+          tags: ['ASP.NET Core', 'EF Core', 'SQL Server', 'SignalR']
+        },
+        {
+          id: 'PROJ_002', title: 'REST API Gateway',
+          desc: 'Microservices API gateway with JWT auth, rate limiting, request logging middleware, and Swagger documentation.',
+          tags: ['Web API', 'JWT', 'Middleware', 'Swagger']
+        },
+        {
+          id: 'PROJ_003', title: 'Task Automation Dashboard',
+          desc: 'Internal tooling dashboard for automating repetitive business processes with scheduled jobs and email notifications.',
+          tags: ['MVC', 'Hangfire', 'SMTP', 'Bootstrap']
+        },
+        {
+          id: 'PROJ_004', title: 'E-Commerce Backend',
+          desc: 'Scalable product catalog, cart, and order management system with payment gateway integration and reporting.',
+          tags: ['C#', '.NET 8', 'EF Core', 'Clean Arch']
+        },
+      ];
+      const grid = document.getElementById('projects-grid');
+      projs.forEach((p, i) => {
+        const d = document.createElement('div');
+        d.className = 'proj-card reveal';
+        d.style.transitionDelay = (i * .08) + 's';
+        d.innerHTML = `
+          <div class="proj-id">// ${p.id}</div>
+          <div class="proj-title">${p.title}</div>
+          <div class="proj-desc">${p.desc}</div>
+          <div class="proj-tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>`;
+        grid.appendChild(d);
+      });
+    })();
+
+    // ══════════════════════════════════════════════════════════
+    // EXPERIENCE TIMELINE
+    // ══════════════════════════════════════════════════════════
+    (function() {
+      const entries = [
+        {
+          date: '2023 — PRESENT',
+          title: '.NET Developer',
+          company: '// Current Position',
+          desc: 'Architecting and maintaining enterprise-grade .NET applications. Leading API development, database optimization, and code reviews.'
+        },
+        {
+          date: '2022 — 2023',
+          title: 'Junior Software Developer',
+          company: '// Previous Role',
+          desc: 'Developed MVC web applications, integrated third-party APIs, and maintained SQL Server databases. Contributed to agile sprints.'
+        },
+        {
+          date: '2021 — 2022',
+          title: 'Internship + Freelance',
+          company: '// Foundation Phase',
+          desc: 'Built client projects using ASP.NET, sharpened C# fundamentals, and learned version control workflows in a real-world context.'
+        },
+      ];
+      const tl = document.getElementById('timeline');
+      entries.forEach((e, i) => {
+        const d = document.createElement('div');
+        d.className = 't-entry reveal';
+        d.style.transitionDelay = (i * .1) + 's';
+        d.innerHTML = `
+          <div class="t-date">${e.date}</div>
+          <div class="t-title">${e.title}</div>
+          <div class="t-company">${e.company}</div>
+          <div class="t-desc">${e.desc}</div>`;
+        tl.appendChild(d);
+      });
+    })();
+
+    // ══════════════════════════════════════════════════════════
+    // INTERSECTION OBSERVER — reveal + skill bars
+    // ══════════════════════════════════════════════════════════
+    (function() {
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            entry.target.querySelectorAll('.skill-bar[data-pct]').forEach(bar => {
+              bar.style.width = bar.dataset.pct + '%';
+            });
+            if (entry.target.classList.contains('skill-card')) {
+              const bar = entry.target.querySelector('.skill-bar[data-pct]');
+              if (bar) bar.style.width = bar.dataset.pct + '%';
+            }
+          }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    })();
+
+    // ══════════════════════════════════════════════════════════
+    // NAV ACTIVE STATE ON SCROLL
+    // ══════════════════════════════════════════════════════════
+    (function() {
+      const sections = document.querySelectorAll('header[id],section[id]');
+      const links = document.querySelectorAll('.nav-links a');
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            links.forEach(l => l.classList.remove('active'));
+            const active = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
+            if (active) active.classList.add('active');
+          }
+        });
+      }, { threshold: 0.4 });
+      sections.forEach(s => io.observe(s));
+    })();
+
+    // ══════════════════════════════════════════════════════════
+    // SMOOTH NAV SCROLL
+    // ══════════════════════════════════════════════════════════
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const tgt = document.querySelector(a.getAttribute('href'));
+        if (tgt) { e.preventDefault(); tgt.scrollIntoView({ behavior: 'smooth' }); }
+      });
+    });
+  </script>
 </body>
 </html>
