@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SUDIP ADHIKARI | .NET DEVELOPER</title>
+  <title>SUDIP ADHIKARI | .NET DEVELOPER + AI</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
@@ -17,6 +17,7 @@
       --blue: #3498db;
       --dark: #020c02;
       --darker: #010801;
+      --red: #ff0044;
     }
     html { background: var(--dark); scroll-behavior: smooth; }
     body {
@@ -29,7 +30,7 @@
     #cursor {
       position: fixed; width: 20px; height: 20px;
       border: 1px solid var(--green); border-radius: 50%;
-      pointer-events: none; z-index: 9999;
+      pointer-events: none; z-index: 10000;
       transform: translate(-50%, -50%);
       transition: width .15s, height .15s, border-color .15s;
       mix-blend-mode: screen;
@@ -37,7 +38,7 @@
     #cursor-dot {
       position: fixed; width: 4px; height: 4px;
       background: var(--green); border-radius: 50%;
-      pointer-events: none; z-index: 9999;
+      pointer-events: none; z-index: 10000;
       transform: translate(-50%, -50%);
     }
     /* ── MATRIX CANVAS ── */
@@ -45,7 +46,7 @@
       position: fixed; top: 0; left: 0;
       width: 100%; height: 100%; z-index: 0;
     }
-    /* ── SCANLINES OVERLAY ── */
+    /* ── SCANLINES ── */
     #scanlines {
       position: fixed; top: 0; left: 0;
       width: 100%; height: 100%; z-index: 1;
@@ -59,7 +60,34 @@
       pointer-events: none;
       background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.85) 100%);
     }
-    /* ── MAIN CONTENT ── */
+    /* ── GLITCH OVERLAY ── */
+    #glitch-overlay {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%; z-index: 3;
+      pointer-events: none; opacity: 0;
+      mix-blend-mode: screen;
+    }
+    /* ── GRAIN ── */
+    #grain {
+      position: fixed; top: -50%; left: -50%;
+      width: 200%; height: 200%; z-index: 4;
+      pointer-events: none; opacity: .018;
+      animation: grain 0.8s steps(10) infinite;
+    }
+    @keyframes grain {
+      0% { transform: translate(0, 0); }
+      10% { transform: translate(-5%, -5%); }
+      20% { transform: translate(-10%, 5%); }
+      30% { transform: translate(5%, -10%); }
+      40% { transform: translate(-5%, 15%); }
+      50% { transform: translate(-10%, 5%); }
+      60% { transform: translate(15%, 0); }
+      70% { transform: translate(0, 10%); }
+      80% { transform: translate(-15%, 0); }
+      90% { transform: translate(10%, 5%); }
+      100% { transform: translate(5%, 0); }
+    }
+    /* ── APP ── */
     #app { position: relative; z-index: 10; }
     /* ── NAV ── */
     nav {
@@ -95,9 +123,21 @@
     .nav-links li a.active::before { width: 100%; }
     .nav-status {
       font-size: .65rem; color: var(--green-dim); letter-spacing: 1px;
+      display: flex; align-items: center; gap: 12px;
     }
     .nav-status::before { content: '● '; animation: blink 1s infinite; }
+    .chat-toggle-btn {
+      background: transparent; border: 1px solid rgba(0, 255, 65, 0.4);
+      color: var(--green); font-family: 'Share Tech Mono', monospace;
+      font-size: .65rem; letter-spacing: 1px; padding: 5px 12px;
+      cursor: none; transition: all .2s; text-transform: uppercase;
+    }
+    .chat-toggle-btn:hover {
+      background: var(--green); color: var(--darker);
+      box-shadow: 0 0 15px var(--green-glow);
+    }
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
     /* ── HERO ── */
     header {
       min-height: 100vh; display: flex; align-items: center; justify-content: center;
@@ -138,6 +178,7 @@
       padding: 11px 28px; font-family: 'Share Tech Mono', monospace;
       font-size: .8rem; letter-spacing: 2px; text-decoration: none;
       text-transform: uppercase; transition: all .2s; overflow: hidden;
+      cursor: none;
     }
     .btn-matrix-primary {
       background: var(--green); color: var(--darker);
@@ -176,6 +217,7 @@
       color: var(--green); text-shadow: 0 0 10px var(--green-glow);
       transform: translateY(-2px);
     }
+
     /* ── TERMINAL ── */
     .terminal {
       background: rgba(0, 0, 0, 0.75);
@@ -204,8 +246,11 @@
       margin-left: auto; margin-right: auto;
     }
     .terminal-body {
-      padding: 20px; min-height: 320px; position: relative;
+      padding: 20px; min-height: 320px; max-height: 380px;
+      overflow-y: auto; position: relative;
     }
+    .terminal-body::-webkit-scrollbar { width: 4px; }
+    .terminal-body::-webkit-scrollbar-thumb { background: var(--green-dim); }
     .t-line {
       font-size: .8rem; line-height: 1.7;
       color: rgba(0, 255, 65, 0.7); white-space: pre-wrap;
@@ -219,13 +264,15 @@
       background: var(--green); vertical-align: middle;
       animation: blink .7s infinite; margin-left: 2px;
     }
-    /* ── CORNER DECORATIONS ── */
+
+    /* ── CORNERS ── */
     .corner { position: absolute; width: 16px; height: 16px; pointer-events: none; }
     .corner.tl { top: 8px; left: 8px; border-top: 1px solid var(--green); border-left: 1px solid var(--green); }
     .corner.tr { top: 8px; right: 8px; border-top: 1px solid var(--green); border-right: 1px solid var(--green); }
     .corner.bl { bottom: 8px; left: 8px; border-bottom: 1px solid var(--green); border-left: 1px solid var(--green); }
     .corner.br { bottom: 8px; right: 8px; border-bottom: 1px solid var(--green); border-right: 1px solid var(--green); }
-    /* ── HUD ELEMENTS ── */
+
+    /* ── HUD ── */
     .hud-top {
       position: absolute; top: 80px; right: 40px;
       font-size: .6rem; letter-spacing: 1px;
@@ -251,7 +298,8 @@
       50% { width: 100%; }
       100% { width: 0; left: 100%; }
     }
-    /* ── GLITCH TEXT ── */
+
+    /* ── GLITCH ── */
     .glitch { position: relative; }
     .glitch::before,
     .glitch::after {
@@ -259,11 +307,11 @@
       width: 100%; overflow: hidden;
     }
     .glitch::before {
-      color: #ff0044; clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+      color: var(--red); clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
       animation: glitch-top 4s infinite; transform: translateX(-2px);
     }
     .glitch::after {
-      color: #00d4ff; clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+      color: var(--cyan); clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
       animation: glitch-bot 4s infinite; transform: translateX(2px);
     }
     @keyframes glitch-top {
@@ -278,6 +326,7 @@
       95% { transform: translateX(-4px); opacity: 1; }
       97% { transform: translateX(2px); opacity: 0; }
     }
+
     /* ── SECTIONS ── */
     section {
       position: relative; z-index: 10;
@@ -298,6 +347,7 @@
       flex: 1; height: 1px;
       background: linear-gradient(90deg, rgba(0, 255, 65, 0.3), transparent);
     }
+
     /* ── SKILLS ── */
     .skills-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -320,9 +370,7 @@
       font-size: .65rem; letter-spacing: 3px;
       color: var(--green-dim); margin-bottom: 12px;
     }
-    .skill-name {
-      font-size: .95rem; color: #fff; margin-bottom: 14px;
-    }
+    .skill-name { font-size: .95rem; color: #fff; margin-bottom: 14px; }
     .skill-bar-wrap {
       height: 2px; background: rgba(0, 255, 65, 0.1);
       position: relative; overflow: hidden;
@@ -335,6 +383,7 @@
       font-size: .65rem; color: var(--green-dim);
       margin-top: 6px; text-align: right;
     }
+
     /* ── PROJECTS ── */
     .projects-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
@@ -375,7 +424,8 @@
       padding: 3px 10px; border: 1px solid rgba(0, 255, 65, 0.2);
       color: rgba(0, 255, 65, 0.6);
     }
-    /* ── EXPERIENCE TIMELINE ── */
+
+    /* ── TIMELINE ── */
     .timeline { position: relative; padding-left: 30px; }
     .timeline::before {
       content: ''; position: absolute; left: 0; top: 0; bottom: 0;
@@ -410,6 +460,7 @@
       font-size: .75rem; color: rgba(0, 255, 65, 0.5);
       line-height: 1.8;
     }
+
     /* ── CONTACT ── */
     .contact-wrap {
       display: grid; grid-template-columns: 1fr 1fr;
@@ -430,6 +481,7 @@
     .cc-key { color: var(--cyan); }
     .cc-val { color: #fff; }
     .cc-str { color: var(--green); }
+
     /* ── FOOTER ── */
     footer {
       position: relative; z-index: 10; text-align: center;
@@ -437,32 +489,258 @@
       font-size: .65rem; letter-spacing: 2px;
       color: rgba(0, 255, 65, 0.25);
     }
-    /* ── SCROLL FADE ── */
+
+    /* ── REVEAL ── */
     .reveal {
       opacity: 0; transform: translateY(24px);
       transition: all .7s ease;
     }
     .revealed { opacity: 1; transform: translateY(0); }
-    /* ── NOISE GRAIN ── */
-    #grain {
-      position: fixed; top: -50%; left: -50%;
-      width: 200%; height: 200%; z-index: 4;
-      pointer-events: none; opacity: .018;
-      animation: grain 0.8s steps(10) infinite;
+
+    /* ══════════════════════════════════════════════════════
+       AI CHAT WIDGET — the star of the show
+       ══════════════════════════════════════════════════════ */
+    #ai-chat {
+      position: fixed; bottom: 30px; right: 30px; z-index: 9998;
+      width: 380px; height: 520px;
+      display: flex; flex-direction: column;
+      background: rgba(1, 8, 1, 0.96);
+      border: 1px solid rgba(0, 255, 65, 0.35);
+      border-radius: 6px; overflow: hidden;
+      box-shadow: 0 0 60px rgba(0, 255, 65, 0.15), 0 0 0 1px rgba(0, 255, 65, 0.05) inset;
+      transform: translateY(20px) scale(0.96);
+      opacity: 0; pointer-events: none;
+      transition: transform .35s cubic-bezier(.2, .9, .3, 1.2), opacity .3s;
+      backdrop-filter: blur(6px);
     }
-    @keyframes grain {
-      0% { transform: translate(0, 0); }
-      10% { transform: translate(-5%, -5%); }
-      20% { transform: translate(-10%, 5%); }
-      30% { transform: translate(5%, -10%); }
-      40% { transform: translate(-5%, 15%); }
-      50% { transform: translate(-10%, 5%); }
-      60% { transform: translate(15%, 0); }
-      70% { transform: translate(0, 10%); }
-      80% { transform: translate(-15%, 0); }
-      90% { transform: translate(10%, 5%); }
-      100% { transform: translate(5%, 0); }
+    #ai-chat.open {
+      transform: translateY(0) scale(1);
+      opacity: 1; pointer-events: auto;
     }
+    #ai-chat::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(0, 255, 65, 0.025) 28px, rgba(0, 255, 65, 0.025) 29px);
+      border-radius: 6px;
+    }
+    .ai-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px;
+      background: linear-gradient(90deg, rgba(0, 255, 65, 0.12), rgba(0, 255, 65, 0.02));
+      border-bottom: 1px solid rgba(0, 255, 65, 0.2);
+      position: relative; z-index: 2;
+    }
+    .ai-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--green), var(--green-dim));
+      display: flex; align-items: center; justify-content: center;
+      color: var(--darker); font-weight: 900; font-size: .8rem;
+      box-shadow: 0 0 20px var(--green-glow);
+      position: relative;
+    }
+    .ai-avatar::after {
+      content: ''; position: absolute; inset: -3px;
+      border: 1px solid var(--green); border-radius: 50%;
+      animation: aiPulse 2s infinite;
+    }
+    @keyframes aiPulse {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.15); opacity: 0.2; }
+    }
+    .ai-meta { flex: 1; }
+    .ai-name {
+      font-family: 'Orbitron', monospace; font-weight: 700;
+      font-size: .85rem; color: #fff; letter-spacing: 1px;
+    }
+    .ai-name span { color: var(--green); }
+    .ai-status {
+      font-size: .6rem; color: var(--green-dim);
+      letter-spacing: 1px; display: flex; align-items: center; gap: 5px;
+    }
+    .ai-status::before {
+      content: '●'; color: var(--green);
+      animation: blink 1.2s infinite;
+    }
+    .ai-close {
+      background: transparent; border: none; color: rgba(0, 255, 65, 0.5);
+      font-size: 1.1rem; cursor: none; padding: 4px 6px;
+      transition: color .2s;
+    }
+    .ai-close:hover { color: var(--red); }
+
+    .ai-body {
+      flex: 1; overflow-y: auto; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      position: relative; z-index: 2;
+    }
+    .ai-body::-webkit-scrollbar { width: 4px; }
+    .ai-body::-webkit-scrollbar-thumb { background: rgba(0, 255, 65, 0.3); }
+    .ai-body::-webkit-scrollbar-track { background: transparent; }
+
+    .msg {
+      max-width: 85%; padding: 10px 14px;
+      font-size: .78rem; line-height: 1.55;
+      border-radius: 2px; position: relative;
+      animation: msgIn .3s ease;
+      word-wrap: break-word;
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: rgba(0, 255, 65, 0.06);
+      border: 1px solid rgba(0, 255, 65, 0.2);
+      color: rgba(0, 255, 65, 0.85);
+      border-left: 2px solid var(--green);
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(0, 212, 255, 0.08);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      color: var(--cyan);
+      border-right: 2px solid var(--cyan);
+    }
+    .msg.bot .prefix,
+    .msg.user .prefix {
+      font-size: .55rem; letter-spacing: 2px;
+      display: block; margin-bottom: 4px; opacity: 0.6;
+      text-transform: uppercase;
+    }
+    .msg.bot .prefix { color: var(--green); }
+    .msg.user .prefix { color: var(--cyan); text-align: right; }
+    .msg code {
+      background: rgba(0, 255, 65, 0.1);
+      padding: 1px 5px; font-size: .72rem;
+      color: var(--green); border-radius: 2px;
+    }
+
+    /* Typing indicator */
+    .typing {
+      display: flex; gap: 4px; align-items: center;
+      padding: 12px 14px; align-self: flex-start;
+      background: rgba(0, 255, 65, 0.06);
+      border: 1px solid rgba(0, 255, 65, 0.2);
+      border-left: 2px solid var(--green);
+      border-radius: 2px;
+    }
+    .typing span {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green);
+      animation: typingBounce 1.2s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-6px); opacity: 1; }
+    }
+
+    /* Quick replies */
+    .quick-replies {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      padding: 0 16px 8px;
+      position: relative; z-index: 2;
+    }
+    .quick-reply {
+      background: transparent;
+      border: 1px solid rgba(0, 255, 65, 0.3);
+      color: rgba(0, 255, 65, 0.8);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .62rem; letter-spacing: 1px;
+      padding: 5px 10px; cursor: none;
+      transition: all .2s; text-transform: uppercase;
+    }
+    .quick-reply:hover {
+      background: var(--green); color: var(--darker);
+      box-shadow: 0 0 12px var(--green-glow);
+    }
+
+    .ai-input-wrap {
+      display: flex; gap: 8px; align-items: center;
+      padding: 12px 16px;
+      border-top: 1px solid rgba(0, 255, 65, 0.2);
+      background: rgba(0, 0, 0, 0.5);
+      position: relative; z-index: 2;
+    }
+    .ai-input {
+      flex: 1; background: transparent;
+      border: none; outline: none;
+      color: var(--green); font-family: 'Share Tech Mono', monospace;
+      font-size: .78rem; padding: 6px 0;
+    }
+    .ai-input::placeholder {
+      color: rgba(0, 255, 65, 0.35);
+    }
+    .ai-mic, .ai-send {
+      background: transparent; border: 1px solid rgba(0, 255, 65, 0.3);
+      color: var(--green); width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: none; transition: all .2s;
+    }
+    .ai-mic:hover, .ai-send:hover {
+      background: var(--green); color: var(--darker);
+      box-shadow: 0 0 12px var(--green-glow);
+    }
+    .ai-mic.listening {
+      background: var(--red); color: #fff;
+      border-color: var(--red);
+      animation: micPulse 1s infinite;
+    }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 0, 68, 0.6); }
+      50% { box-shadow: 0 0 0 10px rgba(255, 0, 68, 0); }
+    }
+    .ai-input::placeholder { color: rgba(0, 255, 65, 0.35); }
+
+    /* Floating AI launch bubble */
+    #ai-launch {
+      position: fixed; bottom: 30px; right: 30px;
+      width: 60px; height: 60px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--green), var(--green-dim));
+      border: none; cursor: none; z-index: 9997;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; color: var(--darker);
+      box-shadow: 0 0 30px var(--green-glow), 0 0 60px rgba(0, 255, 65, 0.25);
+      transition: transform .3s, box-shadow .3s;
+      animation: aiFloat 3s ease-in-out infinite;
+    }
+    #ai-launch:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 40px var(--green-glow), 0 0 80px rgba(0, 255, 65, 0.35);
+    }
+    #ai-launch.hidden { transform: scale(0); opacity: 0; pointer-events: none; }
+    @keyframes aiFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    #ai-launch::before {
+      content: '●'; position: absolute; top: 8px; right: 10px;
+      font-size: .7rem; color: var(--red);
+      animation: blink 1s infinite;
+    }
+
+    /* AI notification toast */
+    #ai-toast {
+      position: fixed; bottom: 100px; right: 30px;
+      background: rgba(1, 8, 1, 0.95);
+      border: 1px solid var(--green);
+      border-radius: 4px; padding: 10px 16px;
+      font-size: .72rem; color: var(--green);
+      z-index: 9999; opacity: 0; transform: translateX(20px);
+      transition: all .4s; pointer-events: none;
+      box-shadow: 0 0 30px var(--green-glow);
+      max-width: 280px;
+    }
+    #ai-toast.show { opacity: 1; transform: translateX(0); }
+    #ai-toast::before {
+      content: 'AI'; display: inline-block;
+      background: var(--green); color: var(--darker);
+      font-size: .55rem; font-weight: 700;
+      padding: 1px 6px; margin-right: 8px;
+      letter-spacing: 1px;
+    }
+
     /* ── RESPONSIVE ── */
     @media(max-width: 600px) {
       nav { padding: 0 16px; }
@@ -470,6 +748,11 @@
       header { padding: 70px 20px 30px; }
       section { padding: 60px 20px; }
       .hud-top, .hud-bottom { display: none; }
+      #ai-chat {
+        width: calc(100vw - 20px); height: 70vh;
+        right: 10px; bottom: 10px;
+      }
+      #ai-launch { bottom: 20px; right: 20px; }
     }
   </style>
 </head>
@@ -479,8 +762,34 @@
   <div id="scanlines"></div>
   <div id="vignette"></div>
   <canvas id="grain"></canvas>
+  <canvas id="glitch-overlay"></canvas>
   <div id="cursor"></div>
   <div id="cursor-dot"></div>
+
+  <!-- AI Toast -->
+  <div id="ai-toast">Hey, I'm SUDIP.AI — ask me anything.</div>
+
+  <!-- Floating AI launch -->
+  <button id="ai-launch" title="Chat with SUDIP.AI"><i class="fas fa-comment-dots"></i></button>
+
+  <!-- AI Chat Panel -->
+  <div id="ai-chat" role="dialog" aria-label="SUDIP.AI assistant">
+    <div class="ai-header">
+      <div class="ai-avatar">AI</div>
+      <div class="ai-meta">
+        <div class="ai-name">SUDIP<span>.AI</span></div>
+        <div class="ai-status">ONLINE · GPT-CORE v2.4</div>
+      </div>
+      <button class="ai-close" id="ai-close" aria-label="Close chat"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="ai-body" id="ai-body"></div>
+    <div class="quick-replies" id="quick-replies"></div>
+    <div class="ai-input-wrap">
+      <input class="ai-input" id="ai-input" type="text" placeholder="Ask about Sudip..." autocomplete="off" />
+      <button class="ai-mic" id="ai-mic" title="Voice input"><i class="fas fa-microphone"></i></button>
+      <button class="ai-send" id="ai-send" title="Send"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
 
   <div id="app">
     <!-- NAV -->
@@ -493,7 +802,10 @@
         <li><a href="#experience">LOG</a></li>
         <li><a href="#contact">CONNECT</a></li>
       </ul>
-      <div class="nav-status">SYSTEM_ONLINE</div>
+      <div class="nav-status">
+        <span>SYSTEM_ONLINE</span>
+        <button class="chat-toggle-btn" id="nav-chat-btn"><i class="fas fa-robot"></i> AI CHAT</button>
+      </div>
     </nav>
 
     <!-- HEADER -->
@@ -511,7 +823,6 @@
       </div>
 
       <div class="hero-grid">
-        <!-- LEFT: Identity -->
         <div class="hero-left" style="position:relative;">
           <div class="corner tl"></div>
           <div class="corner tr"></div>
@@ -533,6 +844,9 @@
             <div class="hero-btns">
               <a href="#projects" class="btn-matrix btn-matrix-primary">[ VIEW PORTFOLIO ]</a>
               <a href="resume.pdf" class="btn-matrix btn-matrix-secondary" download>[ DOWNLOAD RESUME ]</a>
+              <button class="btn-matrix btn-matrix-secondary" id="hero-chat-btn" style="border:1px solid rgba(0,255,65,0.4);background:transparent;color:var(--green);font-family:'Share Tech Mono',monospace;cursor:none;">
+                <i class="fas fa-comment-dots"></i> [ TALK TO MY AI ]
+              </button>
             </div>
             <div class="social-row">
               <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
@@ -543,7 +857,6 @@
           </div>
         </div>
 
-        <!-- RIGHT: Terminal -->
         <div class="terminal reveal" id="terminal-panel">
           <div class="terminal-bar">
             <div class="t-dot red"></div>
@@ -558,7 +871,7 @@
       </div>
     </header>
 
-    <!-- SKILLS (removed Web API, Entity Framework, Clean Architecture/Patterns) -->
+    <!-- SKILLS -->
     <section id="skills">
       <div class="section-header reveal">
         <div class="section-number">01 //</div>
@@ -646,19 +959,15 @@
       const speeds = Array.from({ length: cols }, () => 0.5 + Math.random() * 0.8);
       const brightCol = new Set();
       setInterval(() => {
-        if (brightCol.size < cols * 0.05) {
-          brightCol.add(Math.floor(Math.random() * cols));
-        }
+        if (brightCol.size < cols * 0.05) brightCol.add(Math.floor(Math.random() * cols));
         brightCol.forEach(c => { if (Math.random() > .97) brightCol.delete(c); });
       }, 300);
-
       function draw() {
         ctx.fillStyle = 'rgba(2,12,2,0.05)';
         ctx.fillRect(0, 0, c.width, c.height);
         drops.forEach((y, i) => {
           const ch = CHARS[Math.floor(Math.random() * CHARS.length)];
-          const bright = brightCol.has(i);
-          if (bright) {
+          if (brightCol.has(i)) {
             ctx.fillStyle = 'rgba(255,255,255,0.9)';
             ctx.font = `bold ${fs}px monospace`;
           } else {
@@ -675,7 +984,7 @@
     })();
 
     // ══════════════════════════════════════════════════════════
-    // GRAIN CANVAS
+    // GRAIN
     // ══════════════════════════════════════════════════════════
     (function() {
       const c = document.getElementById('grain');
@@ -691,6 +1000,30 @@
         ctx.putImageData(d, 0, 0);
       }
       setInterval(makeGrain, 80);
+    })();
+
+    // ══════════════════════════════════════════════════════════
+    // GLITCH FLICKER
+    // ══════════════════════════════════════════════════════════
+    (function() {
+      const ov = document.getElementById('glitch-overlay');
+      const ctx = ov.getContext('2d');
+      ov.width = window.innerWidth; ov.height = window.innerHeight;
+      window.addEventListener('resize', () => { ov.width = window.innerWidth; ov.height = window.innerHeight; });
+      function glitch() {
+        const numSlices = Math.floor(Math.random() * 6) + 2;
+        ctx.clearRect(0, 0, ov.width, ov.height);
+        for (let i = 0; i < numSlices; i++) {
+          const y = Math.random() * ov.height;
+          const h = Math.random() * 12 + 2;
+          const shift = (Math.random() - .5) * 40;
+          ctx.fillStyle = `rgba(${Math.random() < .5 ? 255 : 0},${Math.random() < .3 ? 255 : 0},${Math.random() < .5 ? 255 : 0},0.04)`;
+          ctx.fillRect(shift, y, ov.width, h);
+        }
+        ov.style.opacity = '1';
+        setTimeout(() => { ctx.clearRect(0, 0, ov.width, ov.height); ov.style.opacity = '0'; }, 60);
+      }
+      setInterval(() => { if (Math.random() > .6) glitch(); }, 1800);
     })();
 
     // ══════════════════════════════════════════════════════════
@@ -718,15 +1051,16 @@
         cur.style.width = '20px'; cur.style.height = '20px';
         cur.style.borderColor = 'var(--green)';
       });
-      document.querySelectorAll('a,.btn-matrix').forEach(el => {
-        el.addEventListener('mouseenter', () => {
+      // Grow cursor on interactive elements
+      document.addEventListener('mouseover', e => {
+        if (e.target.closest('a,button,.btn-matrix,.quick-reply,.skill-card,.proj-card')) {
           cur.style.width = '36px'; cur.style.height = '36px';
-          cur.style.borderColor = 'var(--green)';
-        });
-        el.addEventListener('mouseleave', () => {
+        }
+      });
+      document.addEventListener('mouseout', e => {
+        if (e.target.closest('a,button,.btn-matrix,.quick-reply,.skill-card,.proj-card')) {
           cur.style.width = '20px'; cur.style.height = '20px';
-          cur.style.borderColor = 'var(--green)';
-        });
+        }
       });
     })();
 
@@ -746,7 +1080,7 @@
         { t: 'cyan', text: '  "passion": "clean code" }' },
         { t: 'cmd', text: 'ls ./skills/' },
         { t: 'hi', text: '[csharp] [aspnet] [sql] [js] [mvc]' },
-        { t: 'hi', text: '[git] [docker]' },  // removed ef-core, webapi
+        { t: 'hi', text: '[git] [docker]' },
         { t: 'cmd', text: 'ping employer.io' },
         { t: 'comment', text: '// Transmitting signal...' },
         { t: 'hi', text: 'REPLY from employer.io: bytes=32 ms=1 TTL=128' },
@@ -758,7 +1092,6 @@
       const cur = document.createElement('span');
       cur.className = 't-cursor';
       body.appendChild(cur);
-
       function typeNext() {
         if (li >= lines.length) {
           setTimeout(() => {
@@ -809,7 +1142,7 @@
     })();
 
     // ══════════════════════════════════════════════════════════
-    // DECRYPT HOVER EFFECT (static elements)
+    // DECRYPT HOVER EFFECT
     // ══════════════════════════════════════════════════════════
     (function() {
       const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*+-=<>';
@@ -831,7 +1164,7 @@
     })();
 
     // ══════════════════════════════════════════════════════════
-    // SKILLS DATA + RENDER  (REMOVED: Web API/REST, Entity Framework, Clean Architecture/Patterns)
+    // SKILLS (no Web API/EF/Clean Arch)
     // ══════════════════════════════════════════════════════════
     (function() {
       const skills = [
@@ -853,50 +1186,17 @@
           <div class="skill-pct">${s.pct}%</div>`;
         grid.appendChild(d);
       });
-      // Decrypt hover on dynamically added skill names
-      document.querySelectorAll('.skill-name[data-decrypt]').forEach(el => {
-        const orig = el.textContent;
-        const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%';
-        el.addEventListener('mouseenter', () => {
-          let itr = 0;
-          const iv = setInterval(() => {
-            el.textContent = orig.split('').map((c, idx) => {
-              if (idx < itr) return orig[idx];
-              if (c === ' ') return ' ';
-              return CHARS[Math.floor(Math.random() * CHARS.length)];
-            }).join('');
-            itr += 2;
-            if (itr > orig.length) { clearInterval(iv); el.textContent = orig; }
-          }, 30);
-        });
-      });
     })();
 
     // ══════════════════════════════════════════════════════════
-    // PROJECTS DATA + RENDER
+    // PROJECTS
     // ══════════════════════════════════════════════════════════
     (function() {
       const projs = [
-        {
-          id: 'PROJ_001', title: 'Inventory Management System',
-          desc: 'Full-stack warehouse solution with real-time stock tracking, barcode scanning integration, and automated reorder workflows.',
-          tags: ['ASP.NET Core', 'EF Core', 'SQL Server', 'SignalR']
-        },
-        {
-          id: 'PROJ_002', title: 'REST API Gateway',
-          desc: 'Microservices API gateway with JWT auth, rate limiting, request logging middleware, and Swagger documentation.',
-          tags: ['Web API', 'JWT', 'Middleware', 'Swagger']
-        },
-        {
-          id: 'PROJ_003', title: 'Task Automation Dashboard',
-          desc: 'Internal tooling dashboard for automating repetitive business processes with scheduled jobs and email notifications.',
-          tags: ['MVC', 'Hangfire', 'SMTP', 'Bootstrap']
-        },
-        {
-          id: 'PROJ_004', title: 'E-Commerce Backend',
-          desc: 'Scalable product catalog, cart, and order management system with payment gateway integration and reporting.',
-          tags: ['C#', '.NET 8', 'EF Core', 'Clean Arch']
-        },
+        { id: 'PROJ_001', title: 'Inventory Management System', desc: 'Full-stack warehouse solution with real-time stock tracking, barcode scanning integration, and automated reorder workflows.', tags: ['ASP.NET Core', 'EF Core', 'SQL Server', 'SignalR'] },
+        { id: 'PROJ_002', title: 'REST API Gateway', desc: 'Microservices API gateway with JWT auth, rate limiting, request logging middleware, and Swagger documentation.', tags: ['Web API', 'JWT', 'Middleware', 'Swagger'] },
+        { id: 'PROJ_003', title: 'Task Automation Dashboard', desc: 'Internal tooling dashboard for automating repetitive business processes with scheduled jobs and email notifications.', tags: ['MVC', 'Hangfire', 'SMTP', 'Bootstrap'] },
+        { id: 'PROJ_004', title: 'E-Commerce Backend', desc: 'Scalable product catalog, cart, and order management system with payment gateway integration and reporting.', tags: ['C#', '.NET 8', 'EF Core', 'Clean Arch'] },
       ];
       const grid = document.getElementById('projects-grid');
       projs.forEach((p, i) => {
@@ -913,28 +1213,13 @@
     })();
 
     // ══════════════════════════════════════════════════════════
-    // EXPERIENCE TIMELINE
+    // EXPERIENCE
     // ══════════════════════════════════════════════════════════
     (function() {
       const entries = [
-        {
-          date: '2023 — PRESENT',
-          title: '.NET Developer',
-          company: '// Current Position',
-          desc: 'Architecting and maintaining enterprise-grade .NET applications. Leading API development, database optimization, and code reviews.'
-        },
-        {
-          date: '2022 — 2023',
-          title: 'Junior Software Developer',
-          company: '// Previous Role',
-          desc: 'Developed MVC web applications, integrated third-party APIs, and maintained SQL Server databases. Contributed to agile sprints.'
-        },
-        {
-          date: '2021 — 2022',
-          title: 'Internship + Freelance',
-          company: '// Foundation Phase',
-          desc: 'Built client projects using ASP.NET, sharpened C# fundamentals, and learned version control workflows in a real-world context.'
-        },
+        { date: '2023 — PRESENT', title: '.NET Developer', company: '// Current Position', desc: 'Architecting and maintaining enterprise-grade .NET applications. Leading API development, database optimization, and code reviews.' },
+        { date: '2022 — 2023', title: 'Junior Software Developer', company: '// Previous Role', desc: 'Developed MVC web applications, integrated third-party APIs, and maintained SQL Server databases. Contributed to agile sprints.' },
+        { date: '2021 — 2022', title: 'Internship + Freelance', company: '// Foundation Phase', desc: 'Built client projects using ASP.NET, sharpened C# fundamentals, and learned version control workflows in a real-world context.' },
       ];
       const tl = document.getElementById('timeline');
       entries.forEach((e, i) => {
@@ -951,7 +1236,7 @@
     })();
 
     // ══════════════════════════════════════════════════════════
-    // INTERSECTION OBSERVER — reveal + skill bars
+    // INTERSECTION OBSERVER
     // ══════════════════════════════════════════════════════════
     (function() {
       const io = new IntersectionObserver(entries => {
@@ -972,7 +1257,7 @@
     })();
 
     // ══════════════════════════════════════════════════════════
-    // NAV ACTIVE STATE ON SCROLL
+    // NAV ACTIVE STATE
     // ══════════════════════════════════════════════════════════
     (function() {
       const sections = document.querySelectorAll('header[id],section[id]');
@@ -998,6 +1283,326 @@
         if (tgt) { e.preventDefault(); tgt.scrollIntoView({ behavior: 'smooth' }); }
       });
     });
+
+    // ══════════════════════════════════════════════════════════
+    // ★★★ SUDIP.AI — AI CHAT ENGINE ★★★
+    // ══════════════════════════════════════════════════════════
+    (function() {
+      'use strict';
+
+      // ── Knowledge base / persona ──
+      const PROFILE = {
+        name: 'Sudip Adhikari',
+        role: '.NET Developer + Software Engineer',
+        location: 'Kathmandu, Nepal',
+        email: 'sudipadk051@gmail.com',
+        github: 'github.com/sudip-adhikar',
+        linkedin: 'linkedin.com/in/sudip-adhikari',
+        experience: '3+ years',
+        stack: ['C#', '.NET Core', 'ASP.NET Core', 'MVC', 'SQL Server', 'JavaScript', 'HTML/CSS', 'Git', 'Docker'],
+        softSkills: ['clean code', 'problem solving', 'agile collaboration', 'performance optimization'],
+        coffee: 'required',
+        status: 'open to work',
+      };
+
+      // Intent rules (checked in order; first match wins)
+      const INTENTS = [
+        {
+          id: 'greeting',
+          patterns: [/^(hi|hello|hey|yo|sup|greetings|hola|namaste|good (morning|afternoon|evening))/i],
+          reply: () => pick([
+            "Hey there. I'm SUDIP.AI — Sudip's digital twin. Ask me anything about his stack, projects, or availability.",
+            "Hello, human. Neural link established. What do you want to know about Sudip?",
+            "Hey! I'm SUDIP.AI. I can talk skills, projects, experience, or why Sudip is a good hire. What's your move?",
+          ]),
+          quick: ['What are his skills?', 'Show me projects', 'Is he available?'],
+        },
+        {
+          id: 'name',
+          patterns: [/\b(who are you|what are you|your name|about you)\b/i],
+          reply: () => "I'm SUDIP.AI — an AI assistant built into Sudip Adhikari's portfolio. I know his skills, projects, experience, and contact details. Sudip is a " + PROFILE.role + " based in " + PROFILE.location + ", with " + PROFILE.experience + " of professional experience.",
+          quick: ['Tell me his skills', 'Show me projects', 'How to contact him?'],
+        },
+        {
+          id: 'skills',
+          patterns: [/\b(skills?|stack|tech(nolog(y|ies))?|expertise|what (does|do) (he|sudip) know|proficien(t|cy))\b/i],
+          reply: () => "Sudip's core stack:\n• " + PROFILE.stack.join('\n• ') + "\n\nHe's especially strong in C# / .NET Core, ASP.NET MVC, and SQL Server. He also values " + PROFILE.softSkills.join(', ') + ".",
+          quick: ['Show me projects', 'Experience?', 'Is he available?'],
+        },
+        {
+          id: 'projects',
+          patterns: [/\b(projects?|portfolio|built|work(ed)? on|instances)\b/i],
+          reply: () => "Active instances in Sudip's portfolio:\n\n• Inventory Management System — full-stack warehouse solution (ASP.NET Core, EF Core, SignalR)\n• REST API Gateway — JWT auth, rate limiting, Swagger\n• Task Automation Dashboard — MVC + Hangfire + SMTP\n• E-Commerce Backend — .NET 8, clean architecture, payment gateway\n\nWant details on any of these?",
+          quick: ['Tell me about the inventory system', 'Which one is most complex?', 'Contact him'],
+        },
+        {
+          id: 'experience',
+          patterns: [/\b(experience|work history|career|jobs?|background|how long|years?|timeline)\b/i],
+          reply: () => "Sudip has " + PROFILE.experience + " of professional experience:\n\n• 2023 — Present: .NET Developer (enterprise .NET apps, API development, DB optimization)\n• 2022 — 2023: Junior Software Developer (MVC apps, third-party APIs, SQL Server)\n• 2021 — 2022: Internship + Freelance (ASP.NET, C# fundamentals, version control)\n\nHe's currently " + PROFILE.status + ".",
+          quick: ['Is he available?', 'Show me projects', 'Contact him'],
+        },
+        {
+          id: 'contact',
+          patterns: [/\b(contact|email|hire|reach|connect|linkedin|github|get in touch|talk to)\b/i],
+          reply: () => "Transmission channels:\n• Email: " + PROFILE.email + "\n• GitHub: " + PROFILE.github + "\n• LinkedIn: " + PROFILE.linkedin + "\n• Location: " + PROFILE.location + "\n\nResponse latency is < 24h. Encryption: TLS 1.3. He's " + PROFILE.status + ".",
+          quick: ['Is he available?', 'Send an email', 'Show me projects'],
+        },
+        {
+          id: 'availability',
+          patterns: [/\b(available|hiring|open to work|opportunit(y|ies)|freelance|job|recruit)\b/i],
+          reply: () => "Yes — Sudip is currently " + PROFILE.status + ". He's actively seeking new opportunities, including full-time roles and freelance work. Best way to reach him: " + PROFILE.email + ". Coffee is " + PROFILE.coffee + ".",
+          quick: ['Contact him', 'What are his skills?', 'Experience?'],
+        },
+        {
+          id: 'location',
+          patterns: [/\b(where|location|based|city|country|nepal|kathmandu|remote)\b/i],
+          reply: () => "Sudip is based in " + PROFILE.location + ". Node ID: NPL-KTM-001. He's open to remote and on-site opportunities.",
+          quick: ['Is he available?', 'Contact him'],
+        },
+        {
+          id: 'coffee',
+          patterns: [/\b(coffee|caffeine|fuel|drink)\b/i],
+          reply: () => "Coffee status: " + PROFILE.coffee.toUpperCase() + ". Critical dependency. Do not remove.",
+          quick: ['Show me projects', 'Is he available?'],
+        },
+        {
+          id: 'thanks',
+          patterns: [/\b(thanks|thank you|thx|appreciate)\b/i],
+          reply: () => pick(["Anytime. Neural link remains open.", "You're welcome, human. Ping me if you need more intel.", "Signal received. Glad to help."]),
+          quick: ['Contact him', 'Show me projects'],
+        },
+        {
+          id: 'bye',
+          patterns: [/\b(bye|goodbye|see ya|later|peace|exit)\b/i],
+          reply: () => pick(["Connection closing. Sudip's email is " + PROFILE.email + " if you need him.", "Goodbye, human. The Matrix will remember you.", "Signing off. Reach out via " + PROFILE.email + " anytime."]),
+          quick: ['Contact him'],
+        },
+        {
+          id: 'help',
+          patterns: [/\b(help|what can you do|commands?|options?|capabilities)\b/i],
+          reply: () => "I can answer questions about:\n• Sudip's skills & tech stack\n• Projects & portfolio\n• Work experience\n• Availability & contact info\n• Location, coffee status, etc.\n\nJust type naturally, or tap a quick reply below.",
+          quick: ['What are his skills?', 'Show me projects', 'Is he available?', 'Contact him'],
+        },
+        {
+          id: 'joke',
+          patterns: [/\b(joke|funny|humor|meme)\b/i],
+          reply: () => pick([
+            "Why do .NET developers prefer dark mode? Because light attracts bugs.",
+            "There are 10 types of people: those who understand binary and those who don't.",
+            "A SQL query walks into a bar, approaches two tables and asks: 'Can I join you?'",
+            "Sudip's coffee dependency is not a bug, it's a feature.",
+          ]),
+          quick: ['Show me projects', 'Is he available?'],
+        },
+      ];
+
+      const DEFAULT_REPLIES = [
+        "I don't have a direct answer for that yet. Try asking about Sudip's skills, projects, experience, or availability — or tap a quick reply below.",
+        "Hmm, that's outside my training data. I know Sudip's tech stack, projects, experience, and contact info. What would you like to know?",
+        "Signal unclear. Rephrase? I'm strongest on: skills, projects, experience, availability, contact.",
+      ];
+
+      const QUICK_DEFAULT = ['What are his skills?', 'Show me projects', 'Is he available?', 'Contact him'];
+
+      // ── DOM refs ──
+      const chat = document.getElementById('ai-chat');
+      const chatBody = document.getElementById('ai-body');
+      const chatInput = document.getElementById('ai-input');
+      const chatSend = document.getElementById('ai-send');
+      const chatMic = document.getElementById('ai-mic');
+      const chatClose = document.getElementById('ai-close');
+      const launchBtn = document.getElementById('ai-launch');
+      const navChatBtn = document.getElementById('nav-chat-btn');
+      const heroChatBtn = document.getElementById('hero-chat-btn');
+      const quickWrap = document.getElementById('quick-replies');
+      const toast = document.getElementById('ai-toast');
+
+      let isOpen = false;
+      let isTyping = false;
+      let hasGreeted = false;
+      let listening = false;
+      let recognition = null;
+
+      // ── Helpers ──
+      function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+      function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+      function scrollBottom() { chatBody.scrollTop = chatBody.scrollHeight; }
+
+      function addMsg(role, text) {
+        const div = document.createElement('div');
+        div.className = 'msg ' + role;
+        const prefix = role === 'bot' ? 'SUDIP.AI' : 'YOU';
+        div.innerHTML = `<span class="prefix">${prefix}</span>${esc(text)}`;
+        chatBody.appendChild(div);
+        scrollBottom();
+      }
+
+      function showTyping() {
+        const t = document.createElement('div');
+        t.className = 'typing';
+        t.id = 'ai-typing';
+        t.innerHTML = '<span></span><span></span><span></span>';
+        chatBody.appendChild(t);
+        scrollBottom();
+      }
+      function hideTyping() {
+        const t = document.getElementById('ai-typing');
+        if (t) t.remove();
+      }
+
+      function setQuickReplies(arr) {
+        quickWrap.innerHTML = '';
+        (arr || []).forEach(text => {
+          const b = document.createElement('button');
+          b.className = 'quick-reply';
+          b.textContent = text;
+          b.addEventListener('click', () => handleUserInput(text));
+          quickWrap.appendChild(b);
+        });
+      }
+
+      // ── Intent matcher ──
+      function getReply(text) {
+        const t = text.trim();
+        if (!t) return { reply: "Say something, human.", quick: QUICK_DEFAULT };
+        for (const intent of INTENTS) {
+          if (intent.patterns.some(p => p.test(t))) {
+            return { reply: intent.reply(), quick: intent.quick };
+          }
+        }
+        // fuzzy keyword fallback
+        const lower = t.toLowerCase();
+        if (/sudip|adhikari|portfolio/.test(lower)) {
+          return { reply: "That's me — Sudip Adhikari, " + PROFILE.role + ". I can tell you about his skills, projects, experience, or availability. What's the mission?", quick: QUICK_DEFAULT };
+        }
+        if (/project|app|software|system/.test(lower)) {
+          return { reply: INTENTS.find(i => i.id === 'projects').reply(), quick: INTENTS.find(i => i.id === 'projects').quick };
+        }
+        return { reply: pick(DEFAULT_REPLIES), quick: QUICK_DEFAULT };
+      }
+
+      // ── Bot response pipeline ──
+      function botRespond(userText) {
+        if (isTyping) return;
+        isTyping = true;
+        const { reply, quick } = getReply(userText);
+        showTyping();
+        const delay = Math.min(1600, 400 + reply.length * 8);
+        setTimeout(() => {
+          hideTyping();
+          addMsg('bot', reply);
+          setQuickReplies(quick);
+          isTyping = false;
+        }, delay);
+      }
+
+      function handleUserInput(text) {
+        if (!text || !text.trim()) return;
+        addMsg('user', text.trim());
+        chatInput.value = '';
+        // small random feel
+        setTimeout(() => botRespond(text.trim()), 150 + Math.random() * 250);
+      }
+
+      // ── Open / close ──
+      function openChat() {
+        chat.classList.add('open');
+        launchBtn.classList.add('hidden');
+        isOpen = true;
+        setTimeout(() => chatInput.focus(), 350);
+        if (!hasGreeted) {
+          hasGreeted = true;
+          setTimeout(() => {
+            addMsg('bot', "Neural link established. I'm SUDIP.AI — Sudip's digital twin. I can brief you on his skills, projects, experience, or availability. What do you want to know?");
+            setQuickReplies(QUICK_DEFAULT);
+          }, 400);
+        }
+      }
+      function closeChat() {
+        chat.classList.remove('open');
+        launchBtn.classList.remove('hidden');
+        isOpen = false;
+      }
+
+      launchBtn.addEventListener('click', openChat);
+      navChatBtn.addEventListener('click', () => isOpen ? closeChat() : openChat());
+      heroChatBtn.addEventListener('click', () => { openChat(); });
+      chatClose.addEventListener('click', closeChat);
+
+      // ── Send / Enter ──
+      chatSend.addEventListener('click', () => handleUserInput(chatInput.value));
+      chatInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); handleUserInput(chatInput.value); }
+      });
+
+      // ── Voice input (Web Speech API) ──
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        recognition.onresult = (e) => {
+          const transcript = e.results[0][0].transcript;
+          chatInput.value = transcript;
+          handleUserInput(transcript);
+        };
+        recognition.onerror = () => {
+          chatMic.classList.remove('listening');
+          listening = false;
+          addMsg('bot', "Voice input failed. Check your mic permissions, or just type.");
+        };
+        recognition.onend = () => {
+          chatMic.classList.remove('listening');
+          listening = false;
+        };
+        chatMic.addEventListener('click', () => {
+          if (listening) {
+            recognition.stop();
+            chatMic.classList.remove('listening');
+            listening = false;
+            return;
+          }
+          try {
+            recognition.start();
+            chatMic.classList.add('listening');
+            listening = true;
+            addMsg('bot', "Listening... speak now.");
+          } catch (err) {
+            addMsg('bot', "Could not start voice recognition. Try typing instead.");
+          }
+        });
+      } else {
+        chatMic.addEventListener('click', () => {
+          addMsg('bot', "Voice input isn't supported in this browser. Chrome or Edge works best. Type your question instead.");
+        });
+      }
+
+      // ── Toast on load ──
+      setTimeout(() => {
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 5000);
+      }, 2500);
+
+      // ── Global keyboard shortcut: '/' opens chat ──
+      document.addEventListener('keydown', e => {
+        if (e.key === '/' && document.activeElement !== chatInput && !isOpen) {
+          e.preventDefault();
+          openChat();
+        }
+        if (e.key === 'Escape' && isOpen) closeChat();
+      });
+
+      // ── Expose a tiny API for console tinkerers ──
+      window.SUDIP_AI = {
+        open: openChat,
+        close: closeChat,
+        ask: (q) => { openChat(); setTimeout(() => handleUserInput(q), 400); },
+        profile: PROFILE,
+      };
+
+      console.log('%c[SUDIP.AI] Neural link ready. Try SUDIP_AI.ask("what are his skills?")', 'color:#00ff41;font-family:monospace;');
+    })();
   </script>
 </body>
 </html>
